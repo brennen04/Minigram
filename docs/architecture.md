@@ -62,7 +62,7 @@ These URLs are registered in AdonisJS. Inertia renders the corresponding React p
 
 ```text
 /login
-/register
+/signup
 /
 /posts/:id
 /users/:username

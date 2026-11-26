@@ -20,7 +20,7 @@ Constraints: unique `email`; unique `username`. `full_name`, `bio`, and `avatar_
 
 ### Implementation order
 
-The initial authentication migration will contain `username`, optional `full_name`, `email`, and `password`. `bio` and `avatar_url` are profile fields and will be added in the profile milestone with a new migration.
+The initial users migration created `full_name`, `email`, and `password`; a subsequent migration added a required, unique `username`. Existing users receive `user_<id>` placeholders so their accounts remain usable. `bio` and `avatar_url` will be added in the profile milestone with a new migration.
 
 ## `posts`
 

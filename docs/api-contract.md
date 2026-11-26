@@ -10,7 +10,7 @@ Use named routes so Inertia `Link`, `Form`, and router helpers can navigate and 
 
 ```http
 GET /                       feed.index
-GET /register               auth.register.create
+GET /signup                 new_account.create
 GET /login                  auth.login.create
 GET /posts/:id              posts.show
 GET /users/:username        users.show
@@ -24,7 +24,7 @@ Page controllers call `inertia.render(page, props)`. The initial request returns
 ### Authentication
 
 ```http
-POST /register              auth.register.store
+POST /signup                new_account.store
 POST /login                 auth.login.store
 POST /logout                auth.logout
 ```
@@ -104,6 +104,8 @@ The backend is the source of truth. Enforce server-side that users can edit only
 - Optional full name
 - Valid and unique email
 - Minimum password length
+
+The `/signup` form submits the username through Inertia; the server validates and normalizes it before creating the user. The database also enforces uniqueness. We kept the starter's `/signup` URL because it already works and has no technical disadvantage compared with `/register`.
 
 ### Posts
 

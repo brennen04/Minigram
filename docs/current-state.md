@@ -1,27 +1,30 @@
 # Current Project State
 
-**Reviewed:** 2026-09-19  
-**Status:** AdonisJS/Inertia application initialization. MiniGram feature development has not started yet.
+**Reviewed:** 2026-11-26
+
+**Status:** AdonisJS/Inertia foundation and authentication customization are underway. Social features have not started.
 
 ## What Is Working
 
 - One AdonisJS application is set up with React, Inertia, TypeScript, Vite, Lucid, SQLite, and session authentication.
 - Registration, login, logout, guest-route protection, authenticated-route protection, and a shared authenticated-user prop are present.
 - Registration validates email format and uniqueness, password length, and password confirmation.
-- `npm run typecheck` completed successfully in the developer's local terminal on 2026-09-19.
+- Registration collects a username; the server normalizes it to lowercase and validates its format and uniqueness for future profile URLs.
+- A migration adds the required unique username, assigns existing accounts `user_<id>` placeholders, and regenerates the Lucid schema. The authenticated-user transformer exposes the username to React.
+- On 2026-11-26, the migration ran locally; three focused username tests, backend and frontend TypeScript checks, and lint on changed files passed. Browser registration and route-level behavior still need verification.
 
 ## Main Issues To Resolve Before Building Features
 
-### 1. User model update is planned, not yet implemented
+### 1. Usernames are in place; profile fields come later
 
-The current `users` table contains `full_name`, `email`, and `password`. The product and route plan require a unique `username` for public profiles such as `/users/:username`; later profile fields also include `bio` and `avatar_url`.
+The `users` table includes a unique `username` for future public profiles such as `/users/:username`; later profile fields also include `bio` and `avatar_url`.
 
-The agreed model is required `username`, optional `full_name`, unique `email`, and `password`. `bio` and `avatar_url` remain profile-milestone fields. The next authentication implementation step will add `username` with a migration and update registration validation and the shared user transformer.
+The agreed model is required `username`, optional `full_name`, unique `email`, and `password`. Username is now included in registration, validation, the shared user transformer, and the database. Existing accounts receive a unique `user_<id>` placeholder during migration. `bio` and `avatar_url` remain profile-milestone fields.
 
 ### 2. Documentation and implementation are temporarily out of sync
 
 - The application contract now lives at `docs/api-contract.md`.
-- `/register` is the agreed registration URL, but the starter implementation still uses `/signup` until the next authentication step.
+- The starter's `/signup` URL is the agreed registration route; it was kept because changing the URL offers no technical benefit.
 - Inertia and AdonisJS server-owned routes are the agreed routing approach; React Router will not be added.
 - Tailwind CSS and shadcn/ui are still not installed and will be configured in their own foundation step.
 
@@ -31,9 +34,9 @@ The written plan is now the source of truth. The next implementation steps will 
 
 The home page, CSS, and general layout are largely the default Adonis/Inertia starter interface. This is expected during initialization, but they do not yet represent the MiniGram feed, profiles, or responsive social-app experience.
 
-### 4. Tests have not been added
+### 4. Authentication coverage is incomplete
 
-Japa's test configuration is installed, but there are no feature or route test files yet. Start with authentication tests once the user-model decision is made:
+Focused username validation tests are present. Further authentication route tests are needed:
 
 - successful registration logs the user in;
 - duplicate email or username is rejected;
@@ -42,10 +45,9 @@ Japa's test configuration is installed, but there are no feature or route test f
 
 ## Recommended Next Small Step
 
-Implement the agreed authentication model: add username support, change the registration route to `/register`, and add registration coverage. Stop there before beginning posts.
+Add route-level registration coverage for successful signup and rejected invalid or duplicate usernames. Stop there before beginning posts.
 
 ## Verification Still Needed
 
-- Run `npm run lint` locally.
-- Run `npm test` locally after tests are added.
+- Run the full project lint and test suites as coverage grows.
 - Manually verify signup, login, logout, and guest/auth redirects in the browser.
