@@ -1,33 +1,28 @@
+import { Link } from '@adonisjs/inertia/react'
+import { usePage } from '@inertiajs/react'
+
 export default function Home() {
+  const { user } = usePage().props
+
   return (
-    <>
-      <div className="hero">
-        <h1>
-          It works — welcome to the power of a{' '}
-          <span className="text-violet-700">full-stack React app</span>
-        </h1>
-        <p>
-          Powered by Inertia and React, this setup blends server-driven routing with rich
-          client-side interactivity — seamless, fast, and cohesive.
-        </p>
-      </div>
-
-      <div className="cards">
-        <a href="https://docs.adonisjs.com/introduction" target="_blank" rel="noreferrer">
-          <h3>Official Docs &nbsp;›</h3>
-          <p>Comprehensive reference for building with AdonisJS</p>
-        </a>
-
-        <a href="https://adocasts.com/" target="_blank" rel="noreferrer">
-          <h3>Adocasts &nbsp;›</h3>
-          <p>Guided video tutorials for everyday development</p>
-        </a>
-
-        <a href="https://discord.gg/vDcEjq6" target="_blank" rel="noreferrer">
-          <h3>Discord &nbsp;›</h3>
-          <p>Connect with developers building with AdonisJS every day</p>
-        </a>
-      </div>
-    </>
+    <section className="intro">
+      <p className="intro-label">Welcome to MiniGram</p>
+      <h1>A little space for the moments worth sharing.</h1>
+      <p className="intro-copy">
+        MiniGram is a small photo-sharing app in the making. We’re building a place to share
+        everyday moments and stay connected with people you care about.
+      </p>
+      {!user && (
+        <div className="intro-actions">
+          <Link route="new_account.create" className="intro-primary">
+            Create an account
+          </Link>
+          <Link route="session.create" className="intro-secondary">
+            Log in
+          </Link>
+        </div>
+      )}
+      <p className="intro-note">Photo sharing and the feed are coming soon.</p>
+    </section>
   )
 }

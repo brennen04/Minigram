@@ -43,7 +43,7 @@ The written plan is now the source of truth. The next implementation steps will 
 
 ### 3. The visible UI is starter content
 
-The home page, CSS, and general layout are largely the default Adonis/Inertia starter interface. This is expected during initialization, but they do not yet represent the MiniGram feed, profiles, or responsive social-app experience.
+The home page now introduces MiniGram, marks photo sharing and the feed as upcoming, and links guests to signup and login through named Inertia routes. The shared header displays the MiniGram name. The introduction uses responsive CSS and the shared authenticated-user prop to hide guest links after login; the frontend typecheck passed, while browser verification is pending. The feed and profiles are not implemented.
 
 ### 4. Authentication coverage is incomplete
 

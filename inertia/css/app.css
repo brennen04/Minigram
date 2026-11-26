@@ -1,7 +1,7 @@
 @import 'tailwindcss';
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/geist';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -111,6 +111,59 @@ header nav a.current {
 }
 
 /* Main */
+.brand {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+.intro {
+  max-width: 760px;
+  padding: clamp(48px, 10vw, 120px) clamp(24px, 6vw, 72px);
+}
+.intro-label {
+  color: #6d28d9;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+.intro h1 {
+  font-size: clamp(36px, 6vw, 64px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+}
+.intro-copy {
+  color: var(--gray-7);
+  font-size: 18px;
+  line-height: 1.7;
+  margin-top: 24px;
+}
+.intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.intro-actions a {
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.intro-actions .intro-primary {
+  background: #6d28d9;
+  color: white;
+}
+.intro-actions .intro-secondary {
+  border: 1px solid var(--gray-4);
+}
+.intro-note {
+  margin-top: 32px;
+  color: var(--gray-7);
+  font-size: 14px;
+}
+
 main {
   max-width: 1440px;
   margin: 0 30px;
