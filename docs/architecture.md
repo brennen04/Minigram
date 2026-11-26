@@ -11,9 +11,11 @@
 
 Inertia is the bridge between AdonisJS and React. AdonisJS owns routes, authentication, validation, database access, and business rules. React renders pages and manages local interaction. Controllers render named React pages with serializable props instead of exposing a separate JSON API.
 
-## Current Workspace Transition
+## Current Foundation
 
-The existing standalone `frontend/` Vite scaffold was created before the Inertia decision. It is not the target architecture and must not receive further feature work. In the next explicitly approved implementation step, replace it with a single AdonisJS React/Inertia application after explaining the starter structure and migration impact.
+The application is a single AdonisJS React/Inertia scaffold. The starter pages and styling are temporary foundation code; future feature work belongs inside this application, not in a separate frontend project.
+
+Tailwind CSS and shadcn/ui will be configured in a dedicated foundation step before building MiniGram feature UI. shadcn/ui is a component source and generator, not a second application architecture.
 
 ## High-Level Flow
 

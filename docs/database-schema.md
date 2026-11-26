@@ -7,6 +7,7 @@ SQLite is the local-development and MVP database. Keep persistence logic databas
 ```text
 id
 username
+full_name
 email
 password
 bio
@@ -15,7 +16,11 @@ created_at
 updated_at
 ```
 
-Constraints: unique `email`; unique `username`.
+Constraints: unique `email`; unique `username`. `full_name`, `bio`, and `avatar_url` are optional. `username` is the public profile identifier used by `/users/:username`.
+
+### Implementation order
+
+The initial authentication migration will contain `username`, optional `full_name`, `email`, and `password`. `bio` and `avatar_url` are profile fields and will be added in the profile milestone with a new migration.
 
 ## `posts`
 

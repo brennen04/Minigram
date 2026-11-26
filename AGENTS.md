@@ -11,7 +11,7 @@
 ### Frontend
 
 - React and TypeScript
-- React Router
+- Inertia.js with AdonisJS server-owned routing
 - Tailwind CSS and shadcn/ui
 
 ### Backend
@@ -35,12 +35,12 @@ Read the document relevant to the work before making a change:
 
 - [Product scope](docs/product-scope.md): MVP features, non-goals, milestones, definition of done, and open decisions.
 - [Architecture](docs/architecture.md): client-server design, request flow, routes, frontend organization, state, and image handling.
-- [API contract and application rules](docs/api-contract.md): endpoints, response shapes, authentication, authorization, validation, errors, and test priorities.
+- [Application contract and rules](docs/api-contract.md): Inertia page and action routes, authentication, authorization, validation, errors, and test priorities.
 - [Database schema](docs/database-schema.md): data model, foreign keys, and database constraints.
 
 ## Non-Negotiable Engineering Rules
 
-- Use a React SPA, REST API, and AdonisJS modular monolith. Do not add microservices or server-side rendering.
+- Use a React/Inertia application and AdonisJS modular monolith. AdonisJS owns application routes and normal page flows do not use a separate public REST API. Do not add React Router, microservices, or server-side rendering.
 - Keep images outside SQLite; persist an image URL or path instead.
 - Use migrations instead of manual database changes.
 - Keep secrets out of source control and update `.env.example` when configuration changes.

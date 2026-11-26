@@ -1,4 +1,4 @@
-# Web Routes and Application Rules
+# Application Contract and Rules
 
 ## Routing Style
 
@@ -99,8 +99,10 @@ The backend is the source of truth. Enforce server-side that users can edit only
 
 ### Registration
 
+- Required, unique username of 3 to 30 characters
+- Username contains only lowercase letters, numbers, and underscores; normalize input to lowercase before persistence
+- Optional full name
 - Valid and unique email
-- Unique username with a length constraint
 - Minimum password length
 
 ### Posts
