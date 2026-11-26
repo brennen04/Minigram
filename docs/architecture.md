@@ -13,9 +13,11 @@ Inertia is the bridge between AdonisJS and React. AdonisJS owns routes, authenti
 
 ## Current Foundation
 
+See the [AdonisJS, React, Tailwind, and shadcn/ui setup guide](adonis-react-setup-guide.md) for reusable installation steps, selected options, and verification.
+
 The application is a single AdonisJS React/Inertia scaffold. The starter pages and styling are temporary foundation code; future feature work belongs inside this application, not in a separate frontend project.
 
-Tailwind CSS is integrated with Vite and imported by the existing Inertia stylesheet; it generates CSS from utility classes in frontend files. The starter CSS remains in place, and Tailwind's base styles may affect it. shadcn/ui will be configured separately before feature UI; it is a component source and generator, not a second application architecture.
+Tailwind CSS is integrated with Vite and imported by the existing Inertia stylesheet; it generates CSS from utility classes in frontend files. shadcn/ui uses the Base UI library, Nova preset, and neutral theme. Its CLI configuration points generated components into `inertia/`, and its theme variables live in the existing stylesheet. shadcn/ui generates component source code inside the application, not a second architecture. The starter CSS remains in place and may interact with these styles.
 
 ## High-Level Flow
 
