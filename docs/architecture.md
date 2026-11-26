@@ -15,7 +15,7 @@ Inertia is the bridge between AdonisJS and React. AdonisJS owns routes, authenti
 
 The application is a single AdonisJS React/Inertia scaffold. The starter pages and styling are temporary foundation code; future feature work belongs inside this application, not in a separate frontend project.
 
-Tailwind CSS and shadcn/ui will be configured in a dedicated foundation step before building MiniGram feature UI. shadcn/ui is a component source and generator, not a second application architecture.
+Tailwind CSS is integrated with Vite and imported by the existing Inertia stylesheet; it generates CSS from utility classes in frontend files. The starter CSS remains in place, and Tailwind's base styles may affect it. shadcn/ui will be configured separately before feature UI; it is a component source and generator, not a second application architecture.
 
 ## High-Level Flow
 

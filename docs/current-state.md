@@ -11,6 +11,7 @@
 - Registration validates email format and uniqueness, password length, and password confirmation.
 - Registration collects a username; the server normalizes it to lowercase and validates its format and uniqueness for future profile URLs.
 - A migration adds the required unique username, assigns existing accounts `user_<id>` placeholders, and regenerates the Lucid schema. The authenticated-user transformer exposes the username to React.
+- Tailwind CSS and its official Vite plugin generate utility CSS through `inertia/css/app.css`. A violet phrase on the starter home page provides a visible check. The production build and TypeScript checks passed; browser verification remains.
 - On 2026-11-26, the migration ran locally; username and signup-route tests, TypeScript checks, and lint on changed files passed. Browser signup still needs manual verification.
 
 ## Authentication Testing
@@ -35,7 +36,7 @@ The agreed model is required `username`, optional `full_name`, unique `email`, a
 - The application contract now lives at `docs/api-contract.md`.
 - The starter's `/signup` URL is the agreed registration route; it was kept because changing the URL offers no technical benefit.
 - Inertia and AdonisJS server-owned routes are the agreed routing approach; React Router will not be added.
-- Tailwind CSS and shadcn/ui are still not installed and will be configured in their own foundation step.
+- Tailwind CSS is configured; shadcn/ui remains a separate foundation step.
 
 The written plan is now the source of truth. The next implementation steps will bring the template into line with it.
 
@@ -49,7 +50,7 @@ Core signup, login, logout, session persistence, and guest access checks are cov
 
 ## Recommended Next Small Step
 
-Verify signup and validation messages manually, then choose the next foundation or authentication step.
+Verify Tailwind's violet text in the browser, then configure shadcn/ui in a separate foundation step.
 
 ## Verification Still Needed
 
