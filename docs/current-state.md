@@ -11,7 +11,16 @@
 - Registration validates email format and uniqueness, password length, and password confirmation.
 - Registration collects a username; the server normalizes it to lowercase and validates its format and uniqueness for future profile URLs.
 - A migration adds the required unique username, assigns existing accounts `user_<id>` placeholders, and regenerates the Lucid schema. The authenticated-user transformer exposes the username to React.
-- On 2026-11-26, the migration ran locally; three focused username tests, backend and frontend TypeScript checks, and lint on changed files passed. Browser registration and route-level behavior still need verification.
+- On 2026-11-26, the migration ran locally; username and signup-route tests, TypeScript checks, and lint on changed files passed. Browser signup still needs manual verification.
+
+## Authentication Testing
+
+- Japa runs the existing validator tests and HTTP signup tests. Node's built-in `fetch` sends requests, including the CSRF cookie and token, to the AdonisJS test server without adding a client dependency.
+- The tests apply Lucid migrations to an in-memory SQLite database and wrap each case in a rolled-back transaction. This tests the real schema without changing development accounts. The test server uses a temporary port to avoid conflicting with the development server.
+- Fourteen functional tests passed, covering signup, login, logout, username and email rejection, session persistence across requests, and a guest's protected-route redirect. The tests reuse the session cookie to simulate a refresh and send a valid CSRF token when checking protected actions, so the auth middleware is reached.
+- Signup validation and invalid-login tests also follow the HTML redirect and inspect the Inertia page data for an error. Browser rendering of those messages remains a manual check.
+- The logout test uses updated cookies after `POST /logout`. Tests use the in-memory session store; they do not establish whether an old copied cookie can be replayed with the development cookie store.
+- Manual login, authenticated refresh, and logout including refresh were confirmed by the developer on 2026-11-26.
 
 ## Main Issues To Resolve Before Building Features
 
@@ -36,18 +45,13 @@ The home page, CSS, and general layout are largely the default Adonis/Inertia st
 
 ### 4. Authentication coverage is incomplete
 
-Focused username validation tests are present. Further authentication route tests are needed:
-
-- successful registration logs the user in;
-- duplicate email or username is rejected;
-- login and logout work;
-- an unauthenticated request to an auth-only route redirects to login.
+Core signup, login, logout, session persistence, and guest access checks are covered. Manual checks of signup and rendered validation messages remain.
 
 ## Recommended Next Small Step
 
-Add route-level registration coverage for successful signup and rejected invalid or duplicate usernames. Stop there before beginning posts.
+Verify signup and validation messages manually, then choose the next foundation or authentication step.
 
 ## Verification Still Needed
 
 - Run the full project lint and test suites as coverage grows.
-- Manually verify signup, login, logout, and guest/auth redirects in the browser.
+- Manually verify signup and its validation messages, including duplicate email, in the browser.
