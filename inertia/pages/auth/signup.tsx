@@ -13,6 +13,18 @@ export default function Signup() {
           {({ errors }) => (
             <>
               <div>
+                <label htmlFor="username">Username</label>
+                <input
+                  type="text"
+                  name="username"
+                  id="username"
+                  autoComplete="username"
+                  data-invalid={errors.username ? 'true' : undefined}
+                />
+                {errors.username && <div>{errors.username}</div>}
+              </div>
+
+              <div>
                 <label htmlFor="fullName">Full name</label>
                 <input
                   type="text"

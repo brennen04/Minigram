@@ -14,6 +14,13 @@ const password = () => vine.string().minLength(8).maxLength(32)
  * has no way to know about the errors reported for this field.
  */
 export const signupValidator = vine.create({
+  username: vine
+    .string()
+    .toLowerCase()
+    .minLength(3)
+    .maxLength(30)
+    .regex(/^[a-z0-9_]+$/)
+    .unique({ table: 'users', column: 'username' }),
   fullName: vine.string().nullable(),
   email: email().unique({ table: 'users', column: 'email' }),
   password: password().confirmed({
