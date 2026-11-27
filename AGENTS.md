@@ -51,6 +51,8 @@ Read the document relevant to the work before making a change:
 
 ## Learning-First Development
 
+Before starting a new implementation step, ask the developer about relevant requirements and preferences, and explain the proposed architecture, reasons, alternatives, and tradeoffs. Wait for their answers before coding.
+
 Do not complete an entire milestone in one pass. For each milestone:
 
 1. Explain the relevant web-development concept before coding.
