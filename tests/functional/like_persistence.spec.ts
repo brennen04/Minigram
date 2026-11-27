@@ -18,8 +18,10 @@ test.group('Like persistence', (group) => {
     const like = { user_id: user.id, post_id: post.id, created_at: new Date() }
 
     await db.table('likes').insert(like)
-    assert.equal((await db.from('likes').where('post_id', post.id)).length, 1)
+    const savedLikes = await db.from('likes').where('post_id', post.id)
+    assert.equal(savedLikes.length, 1)
     await assert.rejects(() => db.table('likes').insert(like))
     await assert.rejects(() => db.table('likes').insert({ ...like, user_id: 999999 }))
+    await assert.rejects(() => db.table('likes').insert({ ...like, post_id: 999999 }))
   })
 })
