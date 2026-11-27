@@ -90,7 +90,7 @@ Do not implement the following unless the project scope is explicitly expanded:
 
 ### M4 - Feed
 
-- Define typed feed page props and pagination
+- Connect the cursor-based feed query to typed Inertia props and scrolling
 - Build `PostCard` and feed page
 - Add loading and empty states
 
@@ -143,7 +143,7 @@ Resolve these only when implementation requires them. Choose the simplest option
 
 - Production image-storage provider
 - Deployment provider
-- Exact pagination format for Inertia page props
+- Feed scrolling interaction and error recovery
 - Remaining validation limits for comments and profiles
 - Public-profile visibility for unauthenticated users
 - Whether the feed stays global or becomes followed-users only after the MVP

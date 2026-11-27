@@ -1,0 +1,90 @@
+import { test } from '@japa/runner'
+import db from '@adonisjs/lucid/services/db'
+import server from '@adonisjs/core/services/server'
+import User from '#models/user'
+
+test.group('Feed route', (group) => {
+  group.each.setup(async () => {
+    await db.beginGlobalTransaction()
+    return () => db.rollbackGlobalTransaction()
+  })
+
+  test('requires authentication, returns batches, and rejects invalid cursors', async ({
+    assert,
+  }) => {
+    const address = server.getNodeServer()?.address()
+    if (!address || typeof address === 'string') throw new Error('Test server is not listening')
+    const base = `http://127.0.0.1:${address.port}`
+    const guest = await fetch(`${base}/feed`, { redirect: 'manual' })
+    assert.equal(guest.status, 302)
+    assert.include(guest.headers.get('location') || '', '/login')
+
+    const user = await User.create({
+      username: 'feed_author',
+      email: 'feed@example.com',
+      password: 'password123',
+    })
+    for (let i = 0; i < 21; i++)
+      await user.related('posts').create({ imageUrl: `/uploads/${i}.jpg` })
+    const loginPage = await fetch(`${base}/login`)
+    const cookies = loginPage.headers.getSetCookie().map((cookie) => cookie.split(';')[0])
+    const html = await loginPage.text()
+    const pageData = html.match(
+      /<script data-page="app" type="application\/json">(.*?)<\/script>/s
+    )?.[1]
+    if (!pageData) throw new Error('Missing Inertia page data')
+    const version = (JSON.parse(pageData) as { version: string }).version
+    const xsrf = cookies.find((cookie) => cookie.startsWith('XSRF-TOKEN='))
+    if (!xsrf) throw new Error('Missing CSRF token')
+    const login = await fetch(`${base}/login`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Cookie': cookies.join('; '),
+        'X-XSRF-TOKEN': decodeURIComponent(xsrf.slice(11)),
+      },
+      body: JSON.stringify({ email: 'feed@example.com', password: 'password123' }),
+    })
+    assert.equal(login.status, 302)
+    const updated = login.headers.getSetCookie().map((cookie) => cookie.split(';')[0])
+    const cookie = [
+      ...cookies.filter(
+        (item) => !updated.some((next) => next.split('=')[0] === item.split('=')[0])
+      ),
+      ...updated,
+    ].join('; ')
+    const headers = {
+      'Cookie': cookie,
+      'X-Inertia': 'true',
+      'X-Inertia-Version': version,
+      'Accept': 'text/html',
+    }
+    const firstResponse = await fetch(`${base}/feed`, { headers })
+    assert.equal(firstResponse.status, 200)
+    const first = (await firstResponse.json()) as {
+      component: string
+      props: { feed: { posts: { id: number }[]; nextCursor: { createdAt: string; id: number } } }
+    }
+    assert.equal(first.component, 'feed')
+    assert.lengthOf(first.props.feed.posts, 20)
+    const cursor = first.props.feed.nextCursor
+    assert.exists(cursor)
+    const params = new URLSearchParams({
+      cursorTime: cursor.createdAt,
+      cursorId: String(cursor.id),
+    })
+    const next = await fetch(`${base}/feed?${params}`, { headers })
+    assert.equal(next.status, 200)
+    const second = (await next.json()) as {
+      props: { feed: { posts: { id: number }[]; nextCursor: null } }
+    }
+    assert.lengthOf(second.props.feed.posts, 1)
+    assert.isNull(second.props.feed.nextCursor)
+    const invalid = await fetch(`${base}/feed?cursorTime=invalid&cursorId=1`, { headers })
+    assert.equal(invalid.status, 400)
+    const incomplete = await fetch(`${base}/feed?cursorId=1`, { headers })
+    assert.equal(incomplete.status, 400)
+  })
+})

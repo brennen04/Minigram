@@ -22,7 +22,7 @@ export default function Home() {
           </Link>
         </div>
       )}
-      <p className="intro-note">Photo sharing and the feed are coming soon.</p>
+      <p className="intro-note">Visit the feed to see shared photos. Posting is coming soon.</p>
     </section>
   )
 }

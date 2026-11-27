@@ -1,6 +1,6 @@
 # Current Project State
 
-**Reviewed:** 2026-11-27
+**Reviewed:** 2026-11-28
 
 **Status:** Foundation and core authentication are in place. Post creation and feed data have backend foundations; their browser interfaces and social actions remain.
 
@@ -16,10 +16,17 @@
 - On 2026-11-26, the migration ran locally; username and signup-route tests, TypeScript checks, and lint on changed files passed. Browser signup still needs manual verification.
 - M3 posts data foundation: a Lucid migration created `posts` with a required owner foreign key and image path, optional caption, and timestamps. `Post.author` and `User.posts` map the relationship. The migration ran locally; 16 functional tests passed, including author loading and rejection of an invalid owner. This prepares persistence for a later upload flow without storing images in SQLite.
 - Early M5 likes data foundation: a migration created a user/post join table with foreign keys and a unique pair. This prevents duplicate or orphan likes at the database level while leaving counts derivable from rows. The migration ran locally; 17 functional tests passed, including the new constraint check. Like/unlike actions, authorization, UI, and comments remain.
-- M3 post validator defines one JPEG, PNG, or WebP image up to 5 MB and an optional caption up to 128 characters. Validator tests passed; the upload route and browser form are still to be built.
+- M3 post validator defines one JPEG, PNG, or WebP image up to 5 MB and an optional caption up to 128 characters. The upload route uses it; the browser form remains to be built.
 - SQLite accepts an optional `DB_SQLITE_PATH` for a future persistent volume; absent that setting, development uses `tmp/db.sqlite3` and tests use memory. Deployment remains to be verified.
 - Public image serving uses `UPLOADS_PATH` or `tmp/uploads` and accepts UUID v4 image filenames. Authenticated `POST /posts` validates and stores an image and post; the browser form, feed, and deployment remain unverified. Signature validation errors need Inertia form integration.
-- Feed data uses Lucid to preload authors and return public post fields in pages of 20, newest first with ID as a tie-breaker. Tests cover an empty feed, multiple users, ordering, and pagination. The route and shadcn/ui page are not built yet.
+- Feed data uses Lucid to preload authors and return batches of 20, newest first with ID as a tie-breaker. The protected `GET /feed` route validates a timestamp-and-ID cursor and renders the first batch using shadcn/ui Card and Avatar components. Images load lazily; automatic loading of later batches remains to be built. Browser verification is pending.
+- The starter's global spacing reset now belongs to Tailwind's base layer, allowing utility classes to supply the feed's margins and padding. Recheck the feed and existing pages in the browser after this shared CSS change.
+
+## Feed Cursor and Planned Experience
+
+- A cursor is a bookmark containing the creation timestamp and ID of the last post returned. The next query asks for posts older than that bookmark; the ID breaks timestamp ties. The query fetches one extra post to determine whether another batch exists.
+- The feed requires login and shows everyone's posts. Cards display an avatar fallback, username, photo, and caption. Scroll loading, the `+` create-post dialog, likes, and the comments Sheet are planned, not implemented.
+- The latest run passed 25 functional tests, including ordering, cursor continuation, guest redirect, two authenticated batches, and invalid cursors. TypeScript and changed-file lint also passed. Browser scrolling remains to be built and tested.
 
 ## Authentication Testing
 
@@ -47,9 +54,9 @@ The agreed model is required `username`, optional `full_name`, unique `email`, a
 
 The written plan is now the source of truth. The next implementation steps will bring the template into line with it.
 
-### 3. The visible UI is starter content
+### 3. Feed functionality is in progress
 
-The home page now introduces MiniGram, marks photo sharing and the feed as upcoming, and links guests to signup and login through named Inertia routes. The shared header displays the MiniGram name. The introduction uses responsive CSS and the shared authenticated-user prop to hide guest links after login; the frontend typecheck passed, while browser verification is pending. The feed and profiles are not implemented.
+The home page introduces MiniGram. Signed-in users have a Feed navigation link; the feed displays an empty state or the first batch of post cards. Scrolling, posting from the browser, social controls, and profiles remain to be implemented.
 
 ### 4. Authentication coverage is incomplete
 
@@ -59,7 +66,7 @@ Core signup, login, logout, session persistence, and guest access checks are cov
 
 The [setup guide](adonis-react-setup-guide.md) records the reusable foundation workflow, installer choices, and known setup issues.
 
-Continue M4: plan the shadcn/ui feed and connect the feed query to an Inertia route, then build the post form and error handling. M9 evaluates free Railway deployment and persistence; see [product scope](product-scope.md).
+Continue M4: connect scrolling to the protected route, then build the post dialog. M9 evaluates free Railway deployment and persistence; see [product scope](product-scope.md).
 
 ## Verification Still Needed
 

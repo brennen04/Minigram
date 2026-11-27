@@ -42,6 +42,12 @@ const routes = {
     tokens: [{"old":"/login","type":0,"val":"login","end":""}],
     types: placeholder as Registry['session.store']['types'],
   },
+  'feed.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/feed',
+    tokens: [{"old":"/feed","type":0,"val":"feed","end":""}],
+    types: placeholder as Registry['feed.index']['types'],
+  },
   'session.destroy': {
     methods: ["POST"],
     pattern: '/logout',

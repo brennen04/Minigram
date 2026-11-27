@@ -9,7 +9,8 @@ Use named routes so Inertia `Link`, `Form`, and router helpers can navigate and 
 ## Page Routes
 
 ```http
-GET /                       feed.index
+GET /                       home
+GET /feed                   feed.index (authenticated)
 GET /signup                 new_account.create
 GET /login                  auth.login.create
 GET /posts/:id              posts.show
@@ -18,6 +19,8 @@ GET /settings/profile       profile.edit
 ```
 
 Page controllers call `inertia.render(page, props)`. The initial request returns the HTML shell and page data; subsequent Inertia visits return an Inertia page response and update the React view without a full reload.
+
+`GET /feed` accepts optional `cursorTime` and `cursorId` together; malformed or incomplete cursors return HTTP 400. The route renders the feed page with posts and `nextCursor`. The page displays the first batch; automatic loading of further batches remains to be built.
 
 ## Action Routes
 

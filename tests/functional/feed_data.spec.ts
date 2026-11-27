@@ -11,9 +11,9 @@ test.group('Feed data', (group) => {
   })
 
   test('returns an empty feed', async ({ assert }) => {
-    const feed = await getFeed(1)
+    const feed = await getFeed()
     assert.lengthOf(feed.posts, 0)
-    assert.equal(feed.meta.total, 0)
+    assert.isNull(feed.nextCursor)
   })
 
   test('orders posts from all users by time, then ID, and exposes public fields', async ({
@@ -29,11 +29,11 @@ test.group('Feed data', (group) => {
       email: 'second@example.com',
       password: 'password123',
     })
-    const old = await a.related('posts').create({ imageUrl: '/uploads/old.jpg', caption: 'old' })
     const first = await a.related('posts').create({ imageUrl: '/uploads/first.jpg' })
     const latest = await b
       .related('posts')
       .create({ imageUrl: '/uploads/latest.jpg', caption: 'new' })
+    const old = await a.related('posts').create({ imageUrl: '/uploads/old.jpg', caption: 'old' })
     const time = DateTime.fromISO('2026-01-02T12:00:00Z')
     await db
       .from('posts')
@@ -41,7 +41,7 @@ test.group('Feed data', (group) => {
       .update({ created_at: time.minus({ days: 1 }).toSQL() })
     await db.from('posts').whereIn('id', [first.id, latest.id]).update({ created_at: time.toSQL() })
 
-    const feed = await getFeed(1)
+    const feed = await getFeed()
     assert.deepEqual(
       feed.posts.map((post) => post.id),
       [latest.id, first.id, old.id]
@@ -60,14 +60,25 @@ test.group('Feed data', (group) => {
       email: 'feed@example.com',
       password: 'password123',
     })
-    for (let i = 0; i < 21; i++)
-      await user.related('posts').create({ imageUrl: `/uploads/${i}.jpg` })
-    const page1 = await getFeed(1)
-    const page2 = await getFeed(2)
+    const ids: number[] = []
+    for (let i = 0; i < 21; i++) {
+      const post = await user.related('posts').create({ imageUrl: `/uploads/${i}.jpg` })
+      ids.push(post.id)
+    }
+    await db.from('posts').whereIn('id', ids).update({ created_at: '2026-01-02 12:00:00.000' })
+    const page1 = await getFeed()
+    assert.isNotNull(page1.nextCursor)
+    const newest = await user.related('posts').create({ imageUrl: '/uploads/new.jpg' })
+    await db.from('posts').where('id', page1.nextCursor!.id).delete()
+    const page2 = await getFeed(page1.nextCursor!)
     assert.lengthOf(page1.posts, 20)
     assert.lengthOf(page2.posts, 1)
-    assert.equal(page1.meta.total, 21)
-    assert.equal(page1.meta.lastPage, 2)
+    assert.isNull(page2.nextCursor)
+    assert.equal(page2.posts[0].id, ids[0])
+    assert.notInclude(
+      page2.posts.map((post) => post.id),
+      newest.id
+    )
     assert.notInclude(
       page1.posts.map((post) => post.id),
       page2.posts[0].id
