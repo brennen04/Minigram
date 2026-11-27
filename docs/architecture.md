@@ -123,3 +123,7 @@ Use Inertia `Form`, `Link`, and router helpers for standard navigation and mutat
 ## Image Handling
 
 Do not store image binary data in SQLite. Store an image URL or path instead. Local filesystem storage is acceptable for development; production may later use object/image storage. The backend must validate file type, file size, and ownership where relevant. Inertia forms should submit images using `multipart/form-data`.
+
+Public post images use the configurable `UPLOADS_PATH` directory and `/uploads/:filename` route. The route accepts UUID v4 filenames with supported image extensions. The post creation route generates matching names and creates the directory; the browser form and feed remain to be implemented.
+
+See [architecture decisions](architecture-decisions.md) for deployment constraints and unresolved storage choices.

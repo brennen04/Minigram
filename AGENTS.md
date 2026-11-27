@@ -37,6 +37,7 @@ Read the document relevant to the work before making a change:
 - [Architecture](docs/architecture.md): client-server design, request flow, routes, frontend organization, state, and image handling.
 - [Application contract and rules](docs/api-contract.md): Inertia page and action routes, authentication, authorization, validation, errors, and test priorities.
 - [Database schema](docs/database-schema.md): data model, foreign keys, and database constraints.
+- [Architecture decisions](docs/architecture-decisions.md): decisions, reasons, tradeoffs, and deployment questions.
 
 ## Non-Negotiable Engineering Rules
 
@@ -72,6 +73,10 @@ Before a substantial change:
 2. Read the relevant reference documents above.
 3. Preserve the existing architecture and make the smallest coherent change.
 4. Add or update tests when behavior changes.
-5. Document a decision when it becomes final.
+5. Record architecture decisions and their reasons, tradeoffs, and unresolved deployment implications concisely in `docs/architecture-decisions.md`.
 
 When uncertain, prefer the simpler implementation. Ask only when the ambiguity would materially change architecture or product scope. Do not rewrite working areas solely for style.
+
+## Git Workflow
+
+After completing and verifying a medium or major milestone, commit its relevant changes and push to GitHub automatically. Use Conventional Commit messages such as `feat:`, `fix:`, `docs:`, or `chore:` with a concise description. Review the changes and current branch before committing; do not include unrelated work or secrets. Preserve the learning-first review between implementation steps.

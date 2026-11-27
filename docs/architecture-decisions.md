@@ -1,0 +1,21 @@
+# Architecture Decisions
+
+Record significant architecture decisions concisely as work proceeds. The architecture and contract documents remain the detailed references.
+
+## Application and data
+
+- **Decision:** One AdonisJS modular monolith with React and Inertia; AdonisJS owns routes. **Why:** One application handles authentication, page navigation, and data without a separate API. **Tradeoff:** The frontend and backend deploy together.
+- **Decision:** SQLite for local development and MVP; images are stored separately and posts hold their path or URL. **Why:** Simple local setup and no binary image data in SQLite. **Deployment question:** File-backed SQLite needs durable writable storage; verify the host or propose a compatible persistent database before deployment. A stack change requires explicit approval.
+
+## Post images and deployment
+
+- **Decision:** One image per post for the MVP, optional caption up to 128 characters, JPEG/PNG/WebP up to 5 MB. **Why:** A focused upload flow; multiple images need ordering and additional records.
+- **Decision:** Local filesystem storage during development; keep storage handling focused so a persistent provider can be integrated later. **Why:** Simple to implement and learn. **Tradeoff:** Local files can disappear on deployment or differ between instances.
+- **Direction:** Keep SQLite and local image files for the MVP; make both paths configurable and evaluate Railway's free persistent volume for deployment. **Why:** Preserve the existing stack while retaining data across restarts. **Tradeoff:** Limited storage and usage allowance, one instance, and backups to plan. Hosting and persistence must be verified before declaring deployment complete. See [Railway free plan](https://docs.railway.com/pricing/free-plan).
+- **SQLite path:** `DB_SQLITE_PATH` optionally selects the database file; the default is `tmp/db.sqlite3` and tests always use memory. The target directory must exist and be writable. This allows a future mounted volume without changing application code; it does not itself provide persistence or backups.
+- **Public images:** `UPLOADS_PATH` selects an absolute image directory, defaulting to `tmp/uploads` (ignored by Git). `GET /uploads/:filename` serves public images using UUID v4 filenames and supported image extensions; other names are rejected. The upload flow generates matching names and creates the directory. Keeping the directory outside the database allows a mounted volume later; anyone with an image URL can view it.
+- **Post creation:** The authenticated server validates an upload, checks its image signature, generates a filename, stores the file, and records its path with the session user. A failed database insert triggers file cleanup. File and database operations cannot be atomic, so cleanup can still fail and orphan files may require maintenance.
+- **Feed:** MVP shows all users' posts in reverse chronological order. A new post returns to the feed once built; the backend currently redirects home.
+- **Feed query:** `getFeed` preloads authors, returns only public post fields and usernames, and uses 20-post pages ordered by creation time and then ID. This bounds each response and makes ties deterministic; offset pagination can shift when new posts arrive between page requests. A route must validate the requested page and connect the result to Inertia.
+- **Deployment constraint:** Vercel Functions have a read-only filesystem except temporary `/tmp`, so local uploads and a local writable SQLite file are not durable there. Production requires persistent image and database storage and verification that the AdonisJS application can run on the chosen host. No deployment provider or storage provider has been selected. See [Vercel runtimes](https://vercel.com/docs/functions/runtimes) and [AdonisJS deployment](https://docs.adonisjs.com/deployment).
+- **Upload constraint:** Vercel Functions normally limit request bodies to 4.5 MB, below the agreed 5 MB image limit. Direct-to-object-storage uploads or Vercel's opt-in larger-body beta are possible approaches; evaluate the hosting plan, cost, and security before choosing. See [Vercel payload limits](https://vercel.com/docs/functions/limitations) and [larger request bodies](https://vercel.com/changelog/vercel-functions-now-support-request-bodies-up-to-20mib).

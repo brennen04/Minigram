@@ -29,7 +29,7 @@
 ### Feed
 
 - Reverse chronological order
-- Initial MVP may show all posts
+- Show all users' posts in the MVP
 - No recommendation algorithm
 
 ### Likes
@@ -82,7 +82,11 @@ Do not implement the following unless the project scope is explicitly expanded:
 ### M3 - Posts
 
 - Create posts table and model
-- Implement image upload, Inertia post pages, creation, and own-post deletion
+- Validate one image and an optional caption (validator implemented; connect it to the route)
+- Configure local upload and SQLite paths for a future persistent volume; verify defaults and invalid configuration
+- Implement authenticated upload and post creation, including cleanup on failure; test with real image files
+- Build the create-post form and display validation errors
+- Implement own-post deletion and image cleanup
 
 ### M4 - Feed
 
@@ -110,9 +114,11 @@ Do not implement the following unless the project scope is explicitly expanded:
 
 ### M9 - Deployment
 
-- Choose hosting and persistent database strategy
-- Choose production image storage
-- Deploy the single AdonisJS/Inertia application with HTTPS and environment variables
+- Evaluate Railway's free service and persistent volume, including current limits and eligibility
+- Configure one app instance, persistent SQLite and image paths, secrets, HTTPS, and migrations
+- Deploy and verify signup, login, image upload, and feed
+- Restart and redeploy; confirm the database and image survive, and test a backup and restore
+- Document setup, free-tier usage, sleep behavior, limitations, and recovery; revisit storage if the volume is unsuitable
 
 ### M10 - Portfolio Polish
 
@@ -138,6 +144,6 @@ Resolve these only when implementation requires them. Choose the simplest option
 - Production image-storage provider
 - Deployment provider
 - Exact pagination format for Inertia page props
-- Exact validation and upload limits
+- Remaining validation limits for comments and profiles
 - Public-profile visibility for unauthenticated users
 - Whether the feed stays global or becomes followed-users only after the MVP

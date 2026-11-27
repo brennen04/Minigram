@@ -109,9 +109,9 @@ The `/signup` form submits the username through Inertia; the server validates an
 
 ### Posts
 
-- Required image
-- Supported image MIME type and upload-size limit
-- Caption maximum length
+- One required JPEG, PNG, or WebP image, up to 5 MB.
+- Optional caption, up to 128 characters.
+- `POST /posts` requires authentication and calls `createPostValidator`; the controller checks image signatures, stores a generated filename, and creates a post owned by the session user. It removes the file if the database insert fails. It currently redirects home; the feed and form remain to be implemented. Signature rejection currently returns HTTP 422 and needs integration with Inertia form errors.
 
 ### Comments
 
@@ -122,7 +122,7 @@ The `/signup` form submits the username through Inertia; the server validates an
 - Bio maximum length
 - Valid image avatar
 
-Choose exact numeric limits during implementation and document them. Use AdonisJS validators and surface validation messages through Inertia forms.
+Choose remaining numeric limits during implementation and document them. Use AdonisJS validators and surface validation messages through Inertia forms.
 
 ## Error Handling
 
