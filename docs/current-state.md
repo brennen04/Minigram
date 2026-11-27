@@ -1,8 +1,8 @@
 # Current Project State
 
-**Reviewed:** 2026-11-26
+**Reviewed:** 2026-11-27
 
-**Status:** AdonisJS/Inertia foundation and authentication customization are underway. Social features have not started.
+**Status:** Foundation and core authentication are in place. Posts and likes have database foundations; upload, feed, and social actions have not started.
 
 ## What Is Working
 
@@ -14,6 +14,8 @@
 - Tailwind CSS and its official Vite plugin generate utility CSS through `inertia/css/app.css`. A violet phrase on the starter home page provides a visible check. The production build and TypeScript checks passed; browser verification remains.
 - shadcn/ui is initialized with Base UI, Nova, and a neutral theme. The CLI writes reusable components under `inertia/components/ui`; `@/` resolves to `inertia/` in TypeScript and Vite. The login form uses the generated Button to verify integration. The build, frontend typecheck, and 14 functional tests passed; the button still needs a browser check.
 - On 2026-11-26, the migration ran locally; username and signup-route tests, TypeScript checks, and lint on changed files passed. Browser signup still needs manual verification.
+- M3 posts data foundation: a Lucid migration created `posts` with a required owner foreign key and image path, optional caption, and timestamps. `Post.author` and `User.posts` map the relationship. The migration ran locally; 16 functional tests passed, including author loading and rejection of an invalid owner. This prepares persistence for a later upload flow without storing images in SQLite.
+- Early M5 likes data foundation: a migration created a user/post join table with foreign keys and a unique pair. This prevents duplicate or orphan likes at the database level while leaving counts derivable from rows. The migration ran locally; 17 functional tests passed, including the new constraint check. Like/unlike actions, authorization, UI, and comments remain.
 
 ## Authentication Testing
 
@@ -53,7 +55,7 @@ Core signup, login, logout, session persistence, and guest access checks are cov
 
 The [setup guide](adonis-react-setup-guide.md) records the reusable foundation workflow, installer choices, and known setup issues.
 
-Verify the generated login button in the browser, then plan the landing page in a separate step.
+Return to M3: define how one image is validated and stored, then implement the smallest upload and post-creation flow. After posts and the feed, continue M5 with comments and like/unlike actions. Stop for review at each step.
 
 ## Verification Still Needed
 

@@ -7,6 +7,34 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
+export class LikeSchema extends BaseModel {
+  static $columns = ['createdAt', 'postId', 'userId'] as const
+  $columns = LikeSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare postId: number
+  @column()
+  declare userId: number
+}
+
+export class PostSchema extends BaseModel {
+  static $columns = ['caption', 'createdAt', 'id', 'imageUrl', 'updatedAt', 'userId'] as const
+  $columns = PostSchema.$columns
+  @column()
+  declare caption: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare imageUrl: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare userId: number
+}
+
 export class UserSchema extends BaseModel {
   static $columns = ['createdAt', 'email', 'fullName', 'id', 'password', 'updatedAt', 'username'] as const
   $columns = UserSchema.$columns

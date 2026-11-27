@@ -35,6 +35,8 @@ updated_at
 
 Foreign key: `user_id -> users.id`.
 
+Implemented in the posts migration: `user_id` and `image_url` are required, `caption` is optional, and `user_id` has a foreign key and index. `image_url` holds a path or URL; image bytes stay outside SQLite. Lucid exposes `Post.author` and `User.posts`. Upload validation and ownership checks belong to later application steps.
+
 ## `comments`
 
 ```text
@@ -57,6 +59,8 @@ created_at
 ```
 
 Constraint: unique `(user_id, post_id)`.
+
+Implemented as a join table with required foreign keys to `users` and `posts`, a creation timestamp, a unique user/post pair, and an index on `post_id` for later post-like counts. The count can be computed from rows; no cached count is stored on `posts`. Like/unlike routes and authorization remain for M5 application work.
 
 ## `follows`
 
