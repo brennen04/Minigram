@@ -22,6 +22,10 @@ export default await Env.create(new URL('../', import.meta.url), {
   APP_KEY: Env.schema.secret(),
   APP_URL: Env.schema.string({ format: 'url', tld: false }),
 
+  // Optional SQLite file path; tests always use an in-memory database.
+  DB_SQLITE_PATH: Env.schema.string.optional(),
+  UPLOADS_PATH: Env.schema.string.optional(),
+
   // Session
   SESSION_DRIVER: Env.schema.enum(['cookie', 'memory', 'database'] as const),
 })

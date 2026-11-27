@@ -10,8 +10,25 @@
 import { middleware } from '#start/kernel'
 import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
+import { join } from 'node:path'
+import uploads from '#config/uploads'
 
 router.on('/').renderInertia('home', {}).as('home')
+
+router
+  .get('/uploads/:filename', ({ params, response }) => {
+    if (
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(jpg|jpeg|png|webp)$/.test(
+        params.filename
+      )
+    ) {
+      return response.notFound()
+    }
+
+    response.header('X-Content-Type-Options', 'nosniff')
+    return response.download(join(uploads.path, params.filename))
+  })
+  .as('uploads.show')
 
 router
   .group(() => {
@@ -26,5 +43,6 @@ router
 router
   .group(() => {
     router.post('logout', [controllers.Session, 'destroy'])
+    router.post('posts', [() => import('#controllers/posts_controller'), 'store']).as('posts.store')
   })
   .use(middleware.auth())

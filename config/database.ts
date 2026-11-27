@@ -1,5 +1,6 @@
 import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/lucid'
+import env from '#start/env'
 
 const dbConfig = defineConfig({
   /**
@@ -18,7 +19,7 @@ const dbConfig = defineConfig({
         /**
          * Database file location.
          */
-        filename: app.inTest ? ':memory:' : app.tmpPath('db.sqlite3'),
+        filename: app.inTest ? ':memory:' : env.get('DB_SQLITE_PATH') || app.tmpPath('db.sqlite3'),
       },
 
       /**
