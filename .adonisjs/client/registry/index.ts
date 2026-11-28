@@ -60,6 +60,18 @@ const routes = {
     tokens: [{"old":"/posts","type":0,"val":"posts","end":""}],
     types: placeholder as Registry['posts.store']['types'],
   },
+  'likes.store': {
+    methods: ["POST"],
+    pattern: '/posts/:id/likes',
+    tokens: [{"old":"/posts/:id/likes","type":0,"val":"posts","end":""},{"old":"/posts/:id/likes","type":1,"val":"id","end":""},{"old":"/posts/:id/likes","type":0,"val":"likes","end":""}],
+    types: placeholder as Registry['likes.store']['types'],
+  },
+  'likes.destroy': {
+    methods: ["DELETE"],
+    pattern: '/posts/:id/likes',
+    tokens: [{"old":"/posts/:id/likes","type":0,"val":"posts","end":""},{"old":"/posts/:id/likes","type":1,"val":"id","end":""},{"old":"/posts/:id/likes","type":0,"val":"likes","end":""}],
+    types: placeholder as Registry['likes.destroy']['types'],
+  },
 } as const satisfies Record<string, AdonisEndpoint>
 
 export { routes }

@@ -3,7 +3,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { getFeed, type FeedCursor } from '#services/feed'
 
 export default class FeedController {
-  async index({ request, response, inertia }: HttpContext) {
+  async index({ request, response, inertia, auth }: HttpContext) {
     const { cursorTime, cursorId } = request.qs()
     let cursor: FeedCursor | undefined
 
@@ -21,7 +21,7 @@ export default class FeedController {
       cursor = { createdAt: cursorTime, id: Number(cursorId) }
     }
 
-    const feed = await getFeed(cursor)
+    const feed = await getFeed(auth.getUserOrFail().id, cursor)
     return inertia.render('feed', { feed })
   }
 }

@@ -11,9 +11,44 @@ test.group('Feed data', (group) => {
   })
 
   test('returns an empty feed', async ({ assert }) => {
-    const feed = await getFeed()
+    const feed = await getFeed(1)
     assert.lengthOf(feed.posts, 0)
     assert.isNull(feed.nextCursor)
+  })
+
+  test('reports counts and each viewer’s own likes, including their own posts', async ({
+    assert,
+  }) => {
+    const a = await User.create({
+      username: 'viewer_a',
+      email: 'a@example.com',
+      password: 'password123',
+    })
+    const b = await User.create({
+      username: 'viewer_b',
+      email: 'b@example.com',
+      password: 'password123',
+    })
+    const post = await a.related('posts').create({ imageUrl: '/uploads/photo.jpg' })
+    const empty = await b.related('posts').create({ imageUrl: '/uploads/empty.jpg' })
+    await db.table('likes').multiInsert([
+      { user_id: a.id, post_id: post.id, created_at: new Date() },
+      { user_id: b.id, post_id: post.id, created_at: new Date() },
+      { user_id: b.id, post_id: empty.id, created_at: new Date() },
+    ])
+    const forA = await getFeed(a.id)
+    const forB = await getFeed(b.id)
+    const find = (feed: typeof forA, id: number) => feed.posts.find((item) => item.id === id)!
+    assert.equal(find(forA, post.id).likesCount, 2)
+    assert.isTrue(find(forA, post.id).isLikedByCurrentUser)
+    assert.isTrue(find(forB, post.id).isLikedByCurrentUser)
+    assert.equal(find(forA, empty.id).likesCount, 1)
+    assert.isFalse(find(forA, empty.id).isLikedByCurrentUser)
+    assert.isTrue(find(forB, empty.id).isLikedByCurrentUser)
+    await db.from('likes').where('post_id', empty.id).delete()
+    const noLikes = await getFeed(a.id)
+    assert.equal(find(noLikes, empty.id).likesCount, 0)
+    assert.isFalse(find(noLikes, empty.id).isLikedByCurrentUser)
   })
 
   test('orders posts from all users by time, then ID, and exposes public fields', async ({
@@ -41,7 +76,7 @@ test.group('Feed data', (group) => {
       .update({ created_at: time.minus({ days: 1 }).toSQL() })
     await db.from('posts').whereIn('id', [first.id, latest.id]).update({ created_at: time.toSQL() })
 
-    const feed = await getFeed()
+    const feed = await getFeed(a.id)
     assert.deepEqual(
       feed.posts.map((post) => post.id),
       [latest.id, first.id, old.id]
@@ -66,11 +101,11 @@ test.group('Feed data', (group) => {
       ids.push(post.id)
     }
     await db.from('posts').whereIn('id', ids).update({ created_at: '2026-01-02 12:00:00.000' })
-    const page1 = await getFeed()
+    const page1 = await getFeed(user.id)
     assert.isNotNull(page1.nextCursor)
     const newest = await user.related('posts').create({ imageUrl: '/uploads/new.jpg' })
     await db.from('posts').where('id', page1.nextCursor!.id).delete()
-    const page2 = await getFeed(page1.nextCursor!)
+    const page2 = await getFeed(user.id, page1.nextCursor!)
     assert.lengthOf(page1.posts, 20)
     assert.lengthOf(page2.posts, 1)
     assert.isNull(page2.nextCursor)

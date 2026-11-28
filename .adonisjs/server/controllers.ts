@@ -5,6 +5,7 @@
 
 export const controllers = {
   Feed: () => import('#controllers/feed_controller'),
+  Likes: () => import('#controllers/likes_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
   Posts: () => import('#controllers/posts_controller'),
   Session: () => import('#controllers/session_controller'),

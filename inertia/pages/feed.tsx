@@ -114,17 +114,17 @@ export default function Feed({ feed }: { feed: FeedData }) {
                 </Avatar>
                 <span className="font-semibold">@{post.author.username}</span>
               </CardHeader>
-              <img
-                src={post.imageUrl}
-                alt={`Photo shared by ${post.author.username}`}
-                loading="lazy"
-                className="h-auto w-full object-contain"
-              />
-              {post.caption && (
-                <CardContent className="py-4 whitespace-pre-wrap break-words">
-                  {post.caption}
-                </CardContent>
-              )}
+              <CardContent className="pb-4">
+                <img
+                  src={post.imageUrl}
+                  alt={`Photo shared by ${post.author.username}`}
+                  loading="lazy"
+                  className="h-auto w-full rounded-lg object-contain"
+                />
+                {post.caption && (
+                  <p className="pt-4 whitespace-pre-wrap break-words">{post.caption}</p>
+                )}
+              </CardContent>
             </Card>
           ))}
         </div>

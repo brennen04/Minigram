@@ -46,6 +46,8 @@ POST   /posts/:id/likes     likes.store
 DELETE /posts/:id/likes     likes.destroy
 ```
 
+Both actions require a logged-in user and an existing post. The server derives the user ID from the session; repeated likes or unlikes are safe and redirect to the feed. The unique user/post constraint prevents duplicate likes. Each feed post now includes `likesCount` and `isLikedByCurrentUser`; the heart control remains to be implemented. Users may like their own posts.
+
 ### Comments
 
 ```http

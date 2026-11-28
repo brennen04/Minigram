@@ -21,4 +21,8 @@ export interface ApiDefinition {
   posts: {
     store: typeof routes['posts.store']
   }
+  likes: {
+    store: typeof routes['likes.store']
+    destroy: typeof routes['likes.destroy']
+  }
 }

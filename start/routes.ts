@@ -45,5 +45,11 @@ router
     router.get('feed', [() => import('#controllers/feed_controller'), 'index']).as('feed.index')
     router.post('logout', [controllers.Session, 'destroy'])
     router.post('posts', [() => import('#controllers/posts_controller'), 'store']).as('posts.store')
+    router
+      .post('posts/:id/likes', [() => import('#controllers/likes_controller'), 'store'])
+      .as('likes.store')
+    router
+      .delete('posts/:id/likes', [() => import('#controllers/likes_controller'), 'destroy'])
+      .as('likes.destroy')
   })
   .use(middleware.auth())

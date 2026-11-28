@@ -26,6 +26,10 @@ test.group('Feed route', (group) => {
     })
     for (let i = 0; i < 21; i++)
       await user.related('posts').create({ imageUrl: `/uploads/${i}.jpg` })
+    const ownPost = await user.related('posts').query().orderBy('id', 'desc').firstOrFail()
+    await db
+      .table('likes')
+      .insert({ user_id: user.id, post_id: ownPost.id, created_at: new Date() })
     const loginPage = await fetch(`${base}/login`)
     const cookies = loginPage.headers.getSetCookie().map((cookie) => cookie.split(';')[0])
     const html = await loginPage.text()
@@ -65,10 +69,18 @@ test.group('Feed route', (group) => {
     assert.equal(firstResponse.status, 200)
     const first = (await firstResponse.json()) as {
       component: string
-      props: { feed: { posts: { id: number }[]; nextCursor: { createdAt: string; id: number } } }
+      props: {
+        feed: {
+          posts: { id: number; likesCount: number; isLikedByCurrentUser: boolean }[]
+          nextCursor: { createdAt: string; id: number }
+        }
+      }
     }
     assert.equal(first.component, 'feed')
     assert.lengthOf(first.props.feed.posts, 20)
+    const likedPost = first.props.feed.posts.find((post) => post.id === ownPost.id)
+    assert.equal(likedPost?.likesCount, 1)
+    assert.isTrue(likedPost?.isLikedByCurrentUser)
     const cursor = first.props.feed.nextCursor
     assert.exists(cursor)
     const params = new URLSearchParams({

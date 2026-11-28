@@ -60,7 +60,7 @@ created_at
 
 Constraint: unique `(user_id, post_id)`.
 
-Implemented as a join table with required foreign keys to `users` and `posts`, a creation timestamp, a unique user/post pair, and an index on `post_id` for later post-like counts. The count can be computed from rows; no cached count is stored on `posts`. Like/unlike routes and authorization remain for M5 application work.
+Implemented as a join table with required foreign keys to `users` and `posts`, a creation timestamp, a unique user/post pair, and an index on `post_id` for later post-like counts. The count can be computed from rows; no cached count is stored on `posts`. Authenticated like/unlike routes use the session user; counts and the feed UI remain to be implemented.
 
 ## `follows`
 

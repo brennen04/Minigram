@@ -1,12 +1,20 @@
 import Post from '#models/post'
+import db from '@adonisjs/lucid/services/db'
 
 export type FeedCursor = { createdAt: string; id: number }
 const batchSize = 20
 
 /** Retrieve posts older than the last post from the previous batch. */
-export async function getFeed(cursor?: FeedCursor) {
+export async function getFeed(userId: number, cursor?: FeedCursor) {
   const query = Post.query()
     .select('posts.*', 'posts.created_at as cursor_created_at')
+    .select(db.raw('(select count(*) from likes where likes.post_id = posts.id) as likes_count'))
+    .select(
+      db.raw(
+        'exists (select 1 from likes where likes.post_id = posts.id and likes.user_id = ?) as liked_by_user',
+        [userId]
+      )
+    )
     .preload('author')
     .orderBy('created_at', 'desc')
     .orderBy('id', 'desc')
@@ -30,6 +38,8 @@ export async function getFeed(cursor?: FeedCursor) {
       caption: post.caption,
       createdAt: post.createdAt.toISO(),
       author: { username: post.author.username },
+      likesCount: Number(post.$extras.likes_count),
+      isLikedByCurrentUser: Boolean(post.$extras.liked_by_user),
     })),
     nextCursor:
       results.length > batchSize && last
