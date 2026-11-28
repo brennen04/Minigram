@@ -214,7 +214,7 @@ export default function Feed({
                     />
                     <Button
                       variant="ghost"
-                      className="mt-3 gap-2"
+                      className="mt-3 gap-2 text-sm font-normal"
                       onClick={() => openComments(post.id)}
                       aria-label={`View ${post.commentsCount} comments`}
                     >
