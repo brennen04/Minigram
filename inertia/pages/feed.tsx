@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import CreatePostDialog from '@/features/posts/create_post_dialog'
 import LikeButton from '@/features/posts/like_button'
 import { MessageCircle } from 'lucide-react'
+import CommentsView from '@/features/posts/comments_view'
 
 type FeedPost = {
   id: number
@@ -18,13 +19,78 @@ type FeedPost = {
 }
 type FeedData = { posts: FeedPost[]; nextCursor: { createdAt: string; id: number } | null }
 
-export default function Feed({ feed }: { feed: FeedData }) {
+export type SelectedComments = {
+  postId: number
+  comments: {
+    id: number
+    content: string
+    createdAt: string | null
+    username: string
+    canDelete: boolean
+  }[]
+}
+
+export default function Feed({
+  feed,
+}: {
+  feed: FeedData
+  selectedComments: SelectedComments | null
+}) {
   const [posts, setPosts] = useState(feed.posts)
   const [cursor, setCursor] = useState(feed.nextCursor)
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
   const pending = useRef(false)
   const sentinel = useRef<HTMLDivElement>(null)
+  const [selectedPost, setSelectedPost] = useState<number | null>(null)
+  const selectedRef = useRef<number | null>(null)
+  const [comments, setComments] = useState<SelectedComments | null>(null)
+  const [commentsLoading, setCommentsLoading] = useState(false)
+  const [commentsError, setCommentsError] = useState(false)
+
+  function openComments(id: number) {
+    selectedRef.current = id
+    setSelectedPost(id)
+    setComments(null)
+    setCommentsLoading(true)
+    setCommentsError(false)
+    router.get(
+      '/feed',
+      { commentsPost: id },
+      {
+        only: ['selectedComments'],
+        preserveState: true,
+        preserveScroll: true,
+        preserveUrl: true,
+        async: true,
+        onSuccess: (page) => {
+          if (selectedRef.current === id) {
+            const selected = page.props.selectedComments as SelectedComments
+            setComments(selected)
+            setPosts((current) =>
+              current.map((item) =>
+                item.id === id ? { ...item, commentsCount: selected.comments.length } : item
+              )
+            )
+          }
+        },
+        onError: () => {
+          if (selectedRef.current === id) setCommentsError(true)
+        },
+        onHttpException: () => {
+          if (selectedRef.current === id) setCommentsError(true)
+          return false
+        },
+        onNetworkError: () => {
+          if (selectedRef.current === id) setCommentsError(true)
+          return false
+        },
+        onFinish: () => {
+          if (selectedRef.current === id) setCommentsLoading(false)
+        },
+      }
+    )
+  }
 
   const loadMore = useCallback(() => {
     if (!cursor || pending.current) return
@@ -112,47 +178,79 @@ export default function Feed({ feed }: { feed: FeedData }) {
       ) : (
         <div className="space-y-6">
           {posts.map((post) => (
-            <Card key={post.id} className="gap-0 py-0">
-              <CardHeader className="flex flex-row items-center gap-3 py-4">
-                <Avatar aria-hidden="true">
-                  <AvatarFallback>{post.author.username.slice(0, 2).toUpperCase()}</AvatarFallback>
-                </Avatar>
-                <span className="font-semibold">@{post.author.username}</span>
-              </CardHeader>
-              <CardContent className="pb-4">
-                <img
-                  src={post.imageUrl}
-                  alt={`Photo shared by ${post.author.username}`}
-                  loading="lazy"
-                  className="h-auto w-full rounded-lg object-contain"
-                />
-                <div className="flex items-center gap-4">
-                  <LikeButton
-                    post={post}
-                    onChange={(updated) =>
-                      setPosts((current) =>
-                        current.map((item) =>
-                          item.id === updated.id
-                            ? {
-                                ...item,
-                                likesCount: updated.likesCount,
-                                isLikedByCurrentUser: updated.isLikedByCurrentUser,
-                              }
-                            : item
-                        )
-                      )
-                    }
+            <div key={post.id}>
+              <Card className="min-w-0 gap-0 py-0">
+                <CardHeader className="flex flex-row items-center gap-3 py-4">
+                  <Avatar aria-hidden="true">
+                    <AvatarFallback>
+                      {post.author.username.slice(0, 2).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="font-semibold">@{post.author.username}</span>
+                </CardHeader>
+                <CardContent className="pb-4">
+                  <img
+                    src={post.imageUrl}
+                    alt={`Photo shared by ${post.author.username}`}
+                    loading="lazy"
+                    className="h-auto w-full rounded-lg object-contain"
                   />
-                  <span className="flex items-center gap-2 pt-3 text-sm">
-                    <MessageCircle aria-hidden="true" className="size-4" />
-                    {post.commentsCount} {post.commentsCount === 1 ? 'comment' : 'comments'}
-                  </span>
-                </div>
-                {post.caption && (
-                  <p className="pt-4 whitespace-pre-wrap break-words">{post.caption}</p>
-                )}
-              </CardContent>
-            </Card>
+                  <div className="flex items-center gap-4">
+                    <LikeButton
+                      post={post}
+                      onChange={(updated) =>
+                        setPosts((current) =>
+                          current.map((item) =>
+                            item.id === updated.id
+                              ? {
+                                  ...item,
+                                  likesCount: updated.likesCount,
+                                  isLikedByCurrentUser: updated.isLikedByCurrentUser,
+                                }
+                              : item
+                          )
+                        )
+                      }
+                    />
+                    <Button
+                      variant="ghost"
+                      className="mt-3 gap-2"
+                      onClick={() => openComments(post.id)}
+                      aria-label={`View ${post.commentsCount} comments`}
+                    >
+                      <MessageCircle aria-hidden="true" className="size-4" />
+                      {post.commentsCount} {post.commentsCount === 1 ? 'comment' : 'comments'}
+                    </Button>
+                  </div>
+                  {post.caption && (
+                    <p className="pt-4 whitespace-pre-wrap break-words">{post.caption}</p>
+                  )}
+                </CardContent>
+              </Card>
+              {selectedPost === post.id && (
+                <CommentsView
+                  postId={post.id}
+                  data={comments}
+                  loading={commentsLoading}
+                  error={commentsError}
+                  onRetry={() => openComments(post.id)}
+                  onChanged={(delta) => {
+                    setPosts((current) =>
+                      current.map((item) =>
+                        item.id === post.id
+                          ? { ...item, commentsCount: Math.max(0, item.commentsCount + delta) }
+                          : item
+                      )
+                    )
+                    if (selectedRef.current === post.id) openComments(post.id)
+                  }}
+                  onClose={() => {
+                    selectedRef.current = null
+                    setSelectedPost(null)
+                  }}
+                />
+              )}
+            </div>
           ))}
         </div>
       )}

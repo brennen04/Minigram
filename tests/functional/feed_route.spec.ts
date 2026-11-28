@@ -2,6 +2,7 @@ import { test } from '@japa/runner'
 import db from '@adonisjs/lucid/services/db'
 import server from '@adonisjs/core/services/server'
 import User from '#models/user'
+import Comment from '#models/comment'
 
 test.group('Feed route', (group) => {
   group.each.setup(async () => {
@@ -30,9 +31,7 @@ test.group('Feed route', (group) => {
     await db
       .table('likes')
       .insert({ user_id: user.id, post_id: ownPost.id, created_at: new Date() })
-    await db
-      .table('comments')
-      .insert({ user_id: user.id, post_id: ownPost.id, content: 'Hello', created_at: new Date() })
+    await Comment.create({ userId: user.id, postId: ownPost.id, content: 'Hello' })
     const loginPage = await fetch(`${base}/login`)
     const cookies = loginPage.headers.getSetCookie().map((cookie) => cookie.split(';')[0])
     const html = await loginPage.text()
@@ -91,6 +90,22 @@ test.group('Feed route', (group) => {
     assert.equal(likedPost?.commentsCount, 1)
     assert.equal(first.props.feed.posts.find((post) => post.id !== ownPost.id)?.commentsCount, 0)
     assert.isTrue(likedPost?.isLikedByCurrentUser)
+    const commentsResponse = await fetch(`${base}/feed?commentsPost=${ownPost.id}`, { headers })
+    assert.equal(commentsResponse.status, 200)
+    const commentsPage = (await commentsResponse.json()) as {
+      props: {
+        selectedComments: {
+          postId: number
+          comments: { content: string; username: string; canDelete: boolean }[]
+        }
+      }
+    }
+    assert.equal(commentsPage.props.selectedComments.postId, ownPost.id)
+    assert.equal(commentsPage.props.selectedComments.comments[0].content, 'Hello')
+    assert.equal(commentsPage.props.selectedComments.comments[0].username, user.username)
+    assert.isTrue(commentsPage.props.selectedComments.comments[0].canDelete)
+    assert.equal((await fetch(`${base}/feed?commentsPost=invalid`, { headers })).status, 400)
+    assert.equal((await fetch(`${base}/feed?commentsPost=999999`, { headers })).status, 404)
     const cursor = first.props.feed.nextCursor
     assert.exists(cursor)
     const params = new URLSearchParams({

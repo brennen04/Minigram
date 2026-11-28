@@ -22,6 +22,8 @@ Page controllers call `inertia.render(page, props)`. The initial request returns
 
 `GET /feed` accepts optional `cursorTime` and `cursorId` together; malformed or incomplete cursors return HTTP 400. The route renders the feed page with posts and `nextCursor`; the client requests additional batches with Inertia when scrolling near the bottom. Browser verification remains pending.
 
+`GET /feed?commentsPost=<post id>` also supplies `selectedComments` for the requested post, oldest first. Invalid IDs return 400 and missing posts return 404. Each comment includes its text, author username, timestamp and whether the session user can delete it. The interface will request this prop when comments are opened.
+
 ## Action Routes
 
 ### Authentication
@@ -120,7 +122,7 @@ The `/signup` form submits the username through Inertia; the server validates an
 
 ### Comments
 
-- Authenticated users can create comments on existing posts. Vine trims and validates non-empty content up to 256 characters; the server derives the author from the session. Only the author may delete a comment. Successful actions redirect to the feed; the comments interface is still pending.
+- Authenticated users can create comments on existing posts. Vine trims and validates non-empty content up to 256 characters; the server derives the author from the session. Only the author may delete a comment. The comments interface sends Inertia actions, displays validation errors, and refreshes the selected discussion and count after success. Browser verification is pending.
 
 ### Profile
 
