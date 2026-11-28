@@ -1,9 +1,13 @@
 import { PostSchema } from '#database/schema'
 import User from '#models/user'
-import { belongsTo } from '@adonisjs/lucid/orm'
-import type { BelongsTo } from '@adonisjs/lucid/types/relations'
+import Comment from '#models/comment'
+import { belongsTo, hasMany } from '@adonisjs/lucid/orm'
+import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 
 export default class Post extends PostSchema {
   @belongsTo(() => User, { foreignKey: 'userId' })
   declare author: BelongsTo<typeof User>
+
+  @hasMany(() => Comment)
+  declare comments: HasMany<typeof Comment>
 }

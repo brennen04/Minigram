@@ -4,12 +4,15 @@ import { Button } from '@/components/ui/button'
 import { router } from '@inertiajs/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import CreatePostDialog from '@/features/posts/create_post_dialog'
+import LikeButton from '@/features/posts/like_button'
 
 type FeedPost = {
   id: number
   imageUrl: string
   caption: string | null
   author: { username: string }
+  likesCount: number
+  isLikedByCurrentUser: boolean
 }
 type FeedData = { posts: FeedPost[]; nextCursor: { createdAt: string; id: number } | null }
 
@@ -120,6 +123,22 @@ export default function Feed({ feed }: { feed: FeedData }) {
                   alt={`Photo shared by ${post.author.username}`}
                   loading="lazy"
                   className="h-auto w-full rounded-lg object-contain"
+                />
+                <LikeButton
+                  post={post}
+                  onChange={(updated) =>
+                    setPosts((current) =>
+                      current.map((item) =>
+                        item.id === updated.id
+                          ? {
+                              ...item,
+                              likesCount: updated.likesCount,
+                              isLikedByCurrentUser: updated.isLikedByCurrentUser,
+                            }
+                          : item
+                      )
+                    )
+                  }
                 />
                 {post.caption && (
                   <p className="pt-4 whitespace-pre-wrap break-words">{post.caption}</p>
