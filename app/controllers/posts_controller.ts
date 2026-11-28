@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import type { HttpContext } from '@adonisjs/core/http'
 import uploads from '#config/uploads'
 import { createPostValidator } from '#validators/post'
+import { errors } from '@vinejs/vine'
 
 export default class PostsController {
   async store({ request, response, auth }: HttpContext) {
@@ -14,10 +15,11 @@ export default class PostsController {
     const isWebp =
       bytes.subarray(0, 4).toString() === 'RIFF' && bytes.subarray(8, 12).toString() === 'WEBP'
     const extension = isPng ? 'png' : isJpeg ? 'jpg' : isWebp ? 'webp' : null
-    if (!extension)
-      return response.unprocessableEntity({
-        errors: [{ field: 'image', message: 'Invalid image file' }],
-      })
+    if (!extension) {
+      throw new errors.E_VALIDATION_ERROR([
+        { field: 'image', rule: 'file', message: 'Please select a valid image.' },
+      ])
+    }
 
     await mkdir(uploads.path, { recursive: true })
     const filename = `${randomUUID()}.${extension}`
@@ -31,6 +33,6 @@ export default class PostsController {
       await unlink(join(uploads.path, filename))
       throw error
     }
-    return response.redirect().toRoute('home')
+    return response.redirect().toRoute('feed.index')
   }
 }

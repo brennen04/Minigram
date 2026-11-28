@@ -61,6 +61,7 @@ test.group('Post creation', (group) => {
       body: form,
     })
     assert.equal(result.status, 302)
+    assert.equal(result.headers.get('location'), '/feed')
     const author = await User.findByOrFail('username', 'post_author')
     const post = await Post.findByOrFail('userId', author.id)
     const file = join(uploads.path, post.imageUrl.replace('/uploads/', ''))
@@ -82,6 +83,24 @@ test.group('Post creation', (group) => {
       assert.equal(invalid.status, 422)
       const posts = await Post.all()
       assert.lengthOf(posts, 1)
+      const withoutCaption = new FormData()
+      withoutCaption.append('image', new Blob([png], { type: 'image/png' }), 'photo.png')
+      withoutCaption.append('caption', '')
+      const emptyResult = await fetch(`${url}/posts`, {
+        method: 'POST',
+        redirect: 'manual',
+        headers: {
+          'Cookie': cookieHeader,
+          'X-XSRF-TOKEN': decodeURIComponent(token.slice(11)),
+          'Accept': 'application/json',
+        },
+        body: withoutCaption,
+      })
+      assert.equal(emptyResult.status, 302)
+      const allPosts = await Post.query().orderBy('id', 'desc')
+      assert.lengthOf(allPosts, 2)
+      assert.isNull(allPosts[0].caption)
+      await unlink(join(uploads.path, allPosts[0].imageUrl.replace('/uploads/', '')))
     } finally {
       await unlink(file)
     }

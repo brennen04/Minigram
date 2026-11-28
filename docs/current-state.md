@@ -18,14 +18,15 @@
 - Early M5 likes data foundation: a migration created a user/post join table with foreign keys and a unique pair. This prevents duplicate or orphan likes at the database level while leaving counts derivable from rows. The migration ran locally; 17 functional tests passed, including the new constraint check. Like/unlike actions, authorization, UI, and comments remain.
 - M3 post validator defines one JPEG, PNG, or WebP image up to 5 MB and an optional caption up to 128 characters. The upload route uses it; the browser form remains to be built.
 - SQLite accepts an optional `DB_SQLITE_PATH` for a future persistent volume; absent that setting, development uses `tmp/db.sqlite3` and tests use memory. Deployment remains to be verified.
-- Public image serving uses `UPLOADS_PATH` or `tmp/uploads` and accepts UUID v4 image filenames. Authenticated `POST /posts` validates and stores an image and post; the browser form, feed, and deployment remain unverified. Signature validation errors need Inertia form integration.
-- Feed data uses Lucid to preload authors and return batches of 20, newest first with ID as a tie-breaker. The protected `GET /feed` route validates a timestamp-and-ID cursor and renders the first batch using shadcn/ui Card and Avatar components. Images load lazily; automatic loading of later batches remains to be built. Browser verification is pending.
+- Public image serving uses `UPLOADS_PATH` or `tmp/uploads` and accepts UUID v4 image filenames. Authenticated `POST /posts` validates and stores an image and post, then redirects to the feed. The shadcn/ui create-post dialog previews images and submits via Inertia; browser verification remains pending.
+- Feed data uses Lucid to preload authors and return batches of 20, newest first with ID as a tie-breaker. The protected `GET /feed` route validates a timestamp-and-ID cursor and renders posts using shadcn/ui Card and Avatar components. Images load lazily; an IntersectionObserver requests later batches through Inertia and provides retry on failure. Browser verification is pending.
 - The starter's global spacing reset now belongs to Tailwind's base layer, allowing utility classes to supply the feed's margins and padding. Recheck the feed and existing pages in the browser after this shared CSS change.
+- Starter form styles are scoped to the authentication forms so they do not stretch or restyle shadcn/ui buttons and inputs in the feed dialog. Recheck the feed, login, and signup in the browser.
 
 ## Feed Cursor and Planned Experience
 
 - A cursor is a bookmark containing the creation timestamp and ID of the last post returned. The next query asks for posts older than that bookmark; the ID breaks timestamp ties. The query fetches one extra post to determine whether another batch exists.
-- The feed requires login and shows everyone's posts. Cards display an avatar fallback, username, photo, and caption. Scroll loading, the `+` create-post dialog, likes, and the comments Sheet are planned, not implemented.
+- The feed requires login and shows everyone's posts. Cards display an avatar fallback, username, photo, and caption. Scroll loading and the `+` create-post dialog need browser verification; likes and the comments Sheet remain to be implemented.
 - The latest run passed 25 functional tests, including ordering, cursor continuation, guest redirect, two authenticated batches, and invalid cursors. TypeScript and changed-file lint also passed. Browser scrolling remains to be built and tested.
 
 ## Authentication Testing
@@ -56,7 +57,7 @@ The written plan is now the source of truth. The next implementation steps will 
 
 ### 3. Feed functionality is in progress
 
-The home page introduces MiniGram. Signed-in users have a Feed navigation link; the feed displays an empty state or the first batch of post cards. Scrolling, posting from the browser, social controls, and profiles remain to be implemented.
+The home page introduces MiniGram. Signed-in users have a Feed navigation link; the feed displays an empty state or post cards and a create-post dialog. Browser upload and scroll loading need verification; social controls and profiles remain to be implemented.
 
 ### 4. Authentication coverage is incomplete
 
@@ -66,7 +67,7 @@ Core signup, login, logout, session persistence, and guest access checks are cov
 
 The [setup guide](adonis-react-setup-guide.md) records the reusable foundation workflow, installer choices, and known setup issues.
 
-Continue M4: connect scrolling to the protected route, then build the post dialog. M9 evaluates free Railway deployment and persistence; see [product scope](product-scope.md).
+Manually verify creating a post with and without a caption, invalid uploads, refresh persistence, and scrolling with more than 20 posts. Then continue with social interactions. M9 evaluates free Railway deployment and persistence; see [product scope](product-scope.md).
 
 ## Verification Still Needed
 

@@ -242,49 +242,51 @@ main {
   margin-bottom: 48px;
   color: var(--gray-6);
 }
-form {
+.form-container form {
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
-label {
+.form-container label {
   margin-bottom: 4px;
   display: block;
   font-size: 14px;
   font-weight: 500;
 }
-input,
-textarea,
-button {
+.form-container input,
+.form-container textarea,
+.form-container button {
   width: 100%;
   border-radius: 4px;
   font: inherit;
 }
-input {
+.form-container input {
   height: 40px;
   border: 1px solid var(--gray-4);
   padding: 0 16px;
 }
-input[data-invalid='true'],
-textarea[data-invalid='true'] {
+.form-container input[data-invalid='true'],
+.form-container textarea[data-invalid='true'] {
   border-color: #fb2c36;
 }
-input[data-invalid='true'] + div,
-textarea[data-invalid='true'] + div {
+.form-container input[data-invalid='true'] + div,
+.form-container textarea[data-invalid='true'] + div {
   color: #fb2c36;
   font-size: 14px;
   font-weight: 500;
   margin-top: 2px;
 }
 
-button {
+.form-container button,
+header button {
   background: var(--gray-12);
   color: #fff;
   border: none;
   padding: 10px;
   font-weight: 500;
 }
-button:hover {
+.form-container button:hover,
+header button:hover {
   background: var(--gray-10);
 }
 

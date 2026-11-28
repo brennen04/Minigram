@@ -20,7 +20,7 @@ GET /settings/profile       profile.edit
 
 Page controllers call `inertia.render(page, props)`. The initial request returns the HTML shell and page data; subsequent Inertia visits return an Inertia page response and update the React view without a full reload.
 
-`GET /feed` accepts optional `cursorTime` and `cursorId` together; malformed or incomplete cursors return HTTP 400. The route renders the feed page with posts and `nextCursor`. The page displays the first batch; automatic loading of further batches remains to be built.
+`GET /feed` accepts optional `cursorTime` and `cursorId` together; malformed or incomplete cursors return HTTP 400. The route renders the feed page with posts and `nextCursor`; the client requests additional batches with Inertia when scrolling near the bottom. Browser verification remains pending.
 
 ## Action Routes
 
@@ -114,7 +114,7 @@ The `/signup` form submits the username through Inertia; the server validates an
 
 - One required JPEG, PNG, or WebP image, up to 5 MB.
 - Optional caption, up to 128 characters.
-- `POST /posts` requires authentication and calls `createPostValidator`; the controller checks image signatures, stores a generated filename, and creates a post owned by the session user. It removes the file if the database insert fails. It currently redirects home; the feed and form remain to be implemented. Signature rejection currently returns HTTP 422 and needs integration with Inertia form errors.
+- `POST /posts` requires authentication and calls `createPostValidator`; the controller checks image signatures, stores a generated filename, and creates a post owned by the session user. It attempts to remove the file if the database insert fails. Success redirects to `/feed`; signature failures use the normal validation error mechanism. The shadcn/ui dialog submits through Inertia and displays errors; browser verification is pending.
 
 ### Comments
 
