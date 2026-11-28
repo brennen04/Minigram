@@ -5,6 +5,7 @@ import { router } from '@inertiajs/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import CreatePostDialog from '@/features/posts/create_post_dialog'
 import LikeButton from '@/features/posts/like_button'
+import { MessageCircle } from 'lucide-react'
 
 type FeedPost = {
   id: number
@@ -12,6 +13,7 @@ type FeedPost = {
   caption: string | null
   author: { username: string }
   likesCount: number
+  commentsCount: number
   isLikedByCurrentUser: boolean
 }
 type FeedData = { posts: FeedPost[]; nextCursor: { createdAt: string; id: number } | null }
@@ -124,22 +126,28 @@ export default function Feed({ feed }: { feed: FeedData }) {
                   loading="lazy"
                   className="h-auto w-full rounded-lg object-contain"
                 />
-                <LikeButton
-                  post={post}
-                  onChange={(updated) =>
-                    setPosts((current) =>
-                      current.map((item) =>
-                        item.id === updated.id
-                          ? {
-                              ...item,
-                              likesCount: updated.likesCount,
-                              isLikedByCurrentUser: updated.isLikedByCurrentUser,
-                            }
-                          : item
+                <div className="flex items-center gap-4">
+                  <LikeButton
+                    post={post}
+                    onChange={(updated) =>
+                      setPosts((current) =>
+                        current.map((item) =>
+                          item.id === updated.id
+                            ? {
+                                ...item,
+                                likesCount: updated.likesCount,
+                                isLikedByCurrentUser: updated.isLikedByCurrentUser,
+                              }
+                            : item
+                        )
                       )
-                    )
-                  }
-                />
+                    }
+                  />
+                  <span className="flex items-center gap-2 pt-3 text-sm">
+                    <MessageCircle aria-hidden="true" className="size-4" />
+                    {post.commentsCount} {post.commentsCount === 1 ? 'comment' : 'comments'}
+                  </span>
+                </div>
                 {post.caption && (
                   <p className="pt-4 whitespace-pre-wrap break-words">{post.caption}</p>
                 )}

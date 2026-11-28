@@ -45,6 +45,8 @@ router
     router.get('feed', [() => import('#controllers/feed_controller'), 'index']).as('feed.index')
     router.post('logout', [controllers.Session, 'destroy'])
     router.post('posts', [() => import('#controllers/posts_controller'), 'store']).as('posts.store')
+    router.post('posts/:id/comments', [() => import('#controllers/comments_controller'), 'store']).as('comments.store')
+    router.delete('comments/:id', [() => import('#controllers/comments_controller'), 'destroy']).as('comments.destroy')
     router
       .post('posts/:id/likes', [() => import('#controllers/likes_controller'), 'store'])
       .as('likes.store')

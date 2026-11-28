@@ -60,6 +60,18 @@ const routes = {
     tokens: [{"old":"/posts","type":0,"val":"posts","end":""}],
     types: placeholder as Registry['posts.store']['types'],
   },
+  'comments.store': {
+    methods: ["POST"],
+    pattern: '/posts/:id/comments',
+    tokens: [{"old":"/posts/:id/comments","type":0,"val":"posts","end":""},{"old":"/posts/:id/comments","type":1,"val":"id","end":""},{"old":"/posts/:id/comments","type":0,"val":"comments","end":""}],
+    types: placeholder as Registry['comments.store']['types'],
+  },
+  'comments.destroy': {
+    methods: ["DELETE"],
+    pattern: '/comments/:id',
+    tokens: [{"old":"/comments/:id","type":0,"val":"comments","end":""},{"old":"/comments/:id","type":1,"val":"id","end":""}],
+    types: placeholder as Registry['comments.destroy']['types'],
+  },
   'likes.store': {
     methods: ["POST"],
     pattern: '/posts/:id/likes',

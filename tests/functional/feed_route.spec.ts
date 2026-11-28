@@ -30,6 +30,9 @@ test.group('Feed route', (group) => {
     await db
       .table('likes')
       .insert({ user_id: user.id, post_id: ownPost.id, created_at: new Date() })
+    await db
+      .table('comments')
+      .insert({ user_id: user.id, post_id: ownPost.id, content: 'Hello', created_at: new Date() })
     const loginPage = await fetch(`${base}/login`)
     const cookies = loginPage.headers.getSetCookie().map((cookie) => cookie.split(';')[0])
     const html = await loginPage.text()
@@ -71,7 +74,12 @@ test.group('Feed route', (group) => {
       component: string
       props: {
         feed: {
-          posts: { id: number; likesCount: number; isLikedByCurrentUser: boolean }[]
+          posts: {
+            id: number
+            likesCount: number
+            commentsCount: number
+            isLikedByCurrentUser: boolean
+          }[]
           nextCursor: { createdAt: string; id: number }
         }
       }
@@ -80,6 +88,8 @@ test.group('Feed route', (group) => {
     assert.lengthOf(first.props.feed.posts, 20)
     const likedPost = first.props.feed.posts.find((post) => post.id === ownPost.id)
     assert.equal(likedPost?.likesCount, 1)
+    assert.equal(likedPost?.commentsCount, 1)
+    assert.equal(first.props.feed.posts.find((post) => post.id !== ownPost.id)?.commentsCount, 0)
     assert.isTrue(likedPost?.isLikedByCurrentUser)
     const cursor = first.props.feed.nextCursor
     assert.exists(cursor)

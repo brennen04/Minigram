@@ -10,6 +10,9 @@ export async function getFeed(userId: number, cursor?: FeedCursor) {
     .select('posts.*', 'posts.created_at as cursor_created_at')
     .select(db.raw('(select count(*) from likes where likes.post_id = posts.id) as likes_count'))
     .select(
+      db.raw('(select count(*) from comments where comments.post_id = posts.id) as comments_count')
+    )
+    .select(
       db.raw(
         'exists (select 1 from likes where likes.post_id = posts.id and likes.user_id = ?) as liked_by_user',
         [userId]
@@ -39,6 +42,7 @@ export async function getFeed(userId: number, cursor?: FeedCursor) {
       createdAt: post.createdAt.toISO(),
       author: { username: post.author.username },
       likesCount: Number(post.$extras.likes_count),
+      commentsCount: Number(post.$extras.comments_count),
       isLikedByCurrentUser: Boolean(post.$extras.liked_by_user),
     })),
     nextCursor:

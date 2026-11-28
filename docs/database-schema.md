@@ -50,6 +50,8 @@ updated_at
 
 Foreign keys: `user_id -> users.id`; `post_id -> posts.id`.
 
+Implemented with required author, post, content and creation timestamp, plus an optional update timestamp. Indexes support looking up a post's comments and an author's comments. Lucid relates each comment to its author and post. The server validator enforces non-empty text up to 256 characters; SQLite's `text` column does not enforce this limit. Deletion is restricted to the author by the server.
+
 ## `likes`
 
 ```text

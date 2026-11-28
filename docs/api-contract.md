@@ -46,7 +46,7 @@ POST   /posts/:id/likes     likes.store
 DELETE /posts/:id/likes     likes.destroy
 ```
 
-Both actions require a logged-in user and an existing post. The server derives the user ID from the session; repeated likes or unlikes are safe and redirect to the feed. The unique user/post constraint prevents duplicate likes. Each feed post now includes `likesCount` and `isLikedByCurrentUser`; the heart control remains to be implemented. Users may like their own posts.
+Both actions require a logged-in user and an existing post. The server derives the user ID from the session; repeated likes or unlikes are safe and redirect to the feed. The unique user/post constraint prevents duplicate likes. Each feed post includes `likesCount` and `isLikedByCurrentUser`; the heart control sends the appropriate action and updates after success. Users may like their own posts. Browser verification is pending.
 
 ### Comments
 
@@ -120,7 +120,7 @@ The `/signup` form submits the username through Inertia; the server validates an
 
 ### Comments
 
-- Non-empty content with a maximum length
+- Authenticated users can create comments on existing posts. Vine trims and validates non-empty content up to 256 characters; the server derives the author from the session. Only the author may delete a comment. Successful actions redirect to the feed; the comments interface is still pending.
 
 ### Profile
 
