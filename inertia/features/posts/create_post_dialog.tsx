@@ -70,12 +70,12 @@ export default function CreatePostDialog({ onCreated }: { onCreated: () => void 
       <DialogTrigger render={<Button size="icon" aria-label="Create post" />}>
         <Plus aria-hidden="true" />
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Create post</DialogTitle>
           <DialogDescription>Share one photo with the community.</DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} className="min-w-0 space-y-4">
           <div className="space-y-2">
             <Label htmlFor="post-image">Photo</Label>
             <Input
@@ -83,6 +83,7 @@ export default function CreatePostDialog({ onCreated }: { onCreated: () => void 
               type="file"
               accept="image/jpeg,image/png,image/webp"
               required
+              className="min-w-0 max-w-full"
               aria-invalid={!!form.errors.image}
               aria-describedby="image-help image-error"
               onChange={(event) => {
@@ -107,7 +108,7 @@ export default function CreatePostDialog({ onCreated }: { onCreated: () => void 
             <img
               src={preview}
               alt="Selected photo preview"
-              className="max-h-64 w-full rounded-md object-contain"
+              className="max-h-[min(16rem,35dvh)] w-full max-w-full rounded-md object-contain"
             />
           )}
           <div className="space-y-2">
@@ -116,6 +117,8 @@ export default function CreatePostDialog({ onCreated }: { onCreated: () => void 
               id="post-caption"
               value={form.data.caption}
               maxLength={128}
+              wrap="soft"
+              className="field-sizing-fixed min-w-0 max-w-full resize-y break-all"
               aria-invalid={!!form.errors.caption}
               onChange={(event) => form.setData('caption', event.target.value)}
             />
