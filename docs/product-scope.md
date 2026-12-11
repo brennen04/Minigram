@@ -82,7 +82,7 @@ Do not implement the following unless the project scope is explicitly expanded:
 ### M3 - Posts
 
 - Create posts table and model
-- Validate one image and an optional caption (validator implemented; connect it to the route)
+- Validate one image and an optional caption (implemented in the upload route)
 - Configure local upload and SQLite paths for a future persistent volume; verify defaults and invalid configuration
 - Implement authenticated upload and post creation, including cleanup on failure; test with real image files
 - Build the create-post form and display validation errors

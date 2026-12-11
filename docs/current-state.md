@@ -1,8 +1,8 @@
 # Current Project State
 
-**Reviewed:** 2026-11-28
+**Reviewed:** 2026-11-29
 
-**Status:** Foundation and core authentication are in place. Post creation and feed data have backend foundations; their browser interfaces and social actions remain.
+**Status:** Authentication, post creation, feed, likes, and comments are implemented. Post deletion, profiles, following, quality review, and deployment remain.
 
 ## What Is Working
 
@@ -19,7 +19,8 @@
 - M5 likes: authenticated POST and DELETE routes use the session user, reject missing posts, and make repeated requests safe. The feed supplies counts and viewer-specific state; a heart button updates after the action succeeds. Tests cover guest access, retries, viewer-specific state, and protecting another user's like. The heart and count need browser verification with two accounts.
 - M5 comments: the feed shows counts and opens a desktop dialog or mobile drawer. Users can submit comments up to 256 characters and delete their own; the server validates and authorizes each action. The list and count refresh after success. The developer confirmed the comment flow works manually on 2026-11-29.
 - Feed interaction labels use the same text size and weight for likes and comments, so their counts appear consistent.
-- M3 post validator defines one JPEG, PNG, or WebP image up to 5 MB and an optional caption up to 128 characters. The upload route uses it; the browser form remains to be built.
+- The local `APP_URL` and example use an explicit URL because the literal `${HOST}` and `${PORT}` placeholders failed URL validation in the observed Node environment. Update the URL if the local host or port changes.
+- M3 post validator defines one JPEG, PNG, or WebP image up to 5 MB and an optional caption up to 128 characters. The upload route and create-post dialog use it.
 - SQLite accepts an optional `DB_SQLITE_PATH` for a future persistent volume; absent that setting, development uses `tmp/db.sqlite3` and tests use memory. Deployment remains to be verified.
 - Public image serving uses `UPLOADS_PATH` or `tmp/uploads` and accepts UUID v4 image filenames. Authenticated `POST /posts` validates and stores an image and post, then redirects to the feed. The shadcn/ui create-post dialog previews images and submits via Inertia; browser verification remains pending.
 - The create-post dialog constrains its width and height, wraps long captions, limits preview height, and scrolls when needed to keep controls reachable. Recheck long captions and large previews in the browser.
@@ -30,8 +31,8 @@
 ## Feed Cursor and Planned Experience
 
 - A cursor is a bookmark containing the creation timestamp and ID of the last post returned. The next query asks for posts older than that bookmark; the ID breaks timestamp ties. The query fetches one extra post to determine whether another batch exists.
-- The feed requires login and shows everyone's posts. Cards display an avatar fallback, username, photo, caption, and heart control. Scroll loading, the `+` create-post dialog, and likes need browser verification; the comments Sheet remains to be implemented.
-- The latest run passed 25 functional tests, including ordering, cursor continuation, guest redirect, two authenticated batches, and invalid cursors. TypeScript and changed-file lint also passed. Browser scrolling remains to be built and tested.
+- The feed requires login and shows everyone's posts. Cards display an avatar fallback, username, photo, caption, likes, and comments. Infinite scrolling is implemented; verify loading more than 20 posts in the browser.
+- Functional tests cover ordering, cursor continuation, guest redirect, two authenticated batches, and invalid cursors. The comment actions and feed route also passed focused tests; a current full-suite result is not recorded here.
 
 ## Authentication Testing
 
@@ -61,7 +62,7 @@ The written plan is now the source of truth. The next implementation steps will 
 
 ### 3. Feed functionality is in progress
 
-The home page introduces MiniGram. Signed-in users have a Feed navigation link; the feed displays an empty state or post cards and a create-post dialog. Browser upload and scroll loading need verification; social controls and profiles remain to be implemented.
+The home page introduces MiniGram. The feed includes post creation, likes, and comments. Post deletion and profiles remain to be implemented; additional browser checks remain useful.
 
 ### 4. Authentication coverage is incomplete
 
@@ -71,7 +72,7 @@ Core signup, login, logout, session persistence, and guest access checks are cov
 
 The [setup guide](adonis-react-setup-guide.md) records the reusable foundation workflow, installer choices, and known setup issues.
 
-Manually verify creating a post with and without a caption, invalid uploads, refresh persistence, and scrolling with more than 20 posts. Then continue with social interactions. M9 evaluates free Railway deployment and persistence; see [product scope](product-scope.md).
+Plan own-post deletion, including authorization, related likes and comments, and image cleanup. Verify remaining browser cases such as invalid uploads and scrolling beyond 20 posts. M9 evaluates deployment and persistence; see [product scope](product-scope.md).
 
 ## Verification Still Needed
 
