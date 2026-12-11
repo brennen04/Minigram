@@ -13,6 +13,7 @@ export type ScannedRoutes = {
     'feed.index': { paramsTuple?: []; params?: {} }
     'session.destroy': { paramsTuple?: []; params?: {} }
     'posts.store': { paramsTuple?: []; params?: {} }
+    'posts.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'comments.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'comments.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'likes.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -41,6 +42,7 @@ export type ScannedRoutes = {
     'likes.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   DELETE: {
+    'posts.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'comments.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'likes.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }

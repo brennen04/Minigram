@@ -20,6 +20,7 @@ export interface ApiDefinition {
   }
   posts: {
     store: typeof routes['posts.store']
+    destroy: typeof routes['posts.destroy']
   }
   comments: {
     store: typeof routes['comments.store']

@@ -5,8 +5,26 @@ import type { HttpContext } from '@adonisjs/core/http'
 import uploads from '#config/uploads'
 import { createPostValidator } from '#validators/post'
 import { errors } from '@vinejs/vine'
+import { authorizePostDeletion } from '#services/authorize_post_deletion'
+import { deletePostRecords } from '#services/delete_post_records'
+import { deletePostImage } from '#services/delete_post_image'
 
 export default class PostsController {
+  async destroy({ params, auth, response, logger }: HttpContext) {
+    const result = await authorizePostDeletion(params.id, auth.getUserOrFail().id)
+    if (result.status === 'not_found') return response.notFound()
+    if (result.status === 'forbidden') return response.forbidden()
+
+    const imageUrl = result.post.imageUrl
+    await deletePostRecords(result.post.id)
+    try {
+      await deletePostImage(imageUrl)
+    } catch (error) {
+      logger.error({ err: error, imageUrl }, 'Failed to clean up deleted post image')
+    }
+    return response.redirect().toRoute('feed.index')
+  }
+
   async store({ request, response, auth }: HttpContext) {
     const { image, caption } = await request.validateUsing(createPostValidator)
     const bytes = await readFile(image.tmpPath!)

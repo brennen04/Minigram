@@ -7,6 +7,7 @@ import CreatePostDialog from '@/features/posts/create_post_dialog'
 import LikeButton from '@/features/posts/like_button'
 import { MessageCircle } from 'lucide-react'
 import CommentsView from '@/features/posts/comments_view'
+import PostActions from '@/features/posts/post_actions'
 
 type FeedPost = {
   id: number
@@ -16,6 +17,7 @@ type FeedPost = {
   likesCount: number
   commentsCount: number
   isLikedByCurrentUser: boolean
+  canDelete: boolean
 }
 type FeedData = { posts: FeedPost[]; nextCursor: { createdAt: string; id: number } | null }
 
@@ -42,6 +44,7 @@ export default function Feed({
   const [failed, setFailed] = useState(false)
   const pending = useRef(false)
   const sentinel = useRef<HTMLDivElement>(null)
+  const deletedIds = useRef(new Set<number>())
   const [selectedPost, setSelectedPost] = useState<number | null>(null)
   const selectedRef = useRef<number | null>(null)
   const [comments, setComments] = useState<SelectedComments | null>(null)
@@ -109,7 +112,10 @@ export default function Feed({
           const next = page.props.feed as FeedData
           setPosts((current) => {
             const ids = new Set(current.map((post) => post.id))
-            return [...current, ...next.posts.filter((post) => !ids.has(post.id))]
+            return [
+              ...current,
+              ...next.posts.filter((post) => !ids.has(post.id) && !deletedIds.current.has(post.id)),
+            ]
           })
           setCursor(next.nextCursor)
         },
@@ -187,6 +193,17 @@ export default function Feed({
                     </AvatarFallback>
                   </Avatar>
                   <span className="font-semibold">@{post.author.username}</span>
+                  {post.canDelete && (
+                    <div className="ml-auto">
+                      <PostActions
+                        postId={post.id}
+                        onDeleted={() => {
+                          deletedIds.current.add(post.id)
+                          setPosts((current) => current.filter((item) => item.id !== post.id))
+                        }}
+                      />
+                    </div>
+                  )}
                 </CardHeader>
                 <CardContent className="pb-4">
                   <img
