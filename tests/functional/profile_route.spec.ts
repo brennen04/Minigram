@@ -76,9 +76,37 @@ test.group('Read-only profile', (group) => {
     assert.deepEqual(page.props.profile, {
       username: owner.username,
       fullName: 'Profile Owner',
+      bio: null,
+      canEdit: false,
       posts: [{ id: post.id, imageUrl: '/uploads/owner.jpg', caption: 'Hello' }],
     })
     const missing = await fetch(`${base}/users/missing_user`, { headers })
     assert.equal(missing.status, 404)
+    const token = updated.find((item) => item.startsWith('XSRF-TOKEN=')) || xsrf
+    const update = (body: object) =>
+      fetch(`${base}/settings/profile`, {
+        method: 'PATCH',
+        redirect: 'manual',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Cookie': cookie,
+          'X-XSRF-TOKEN': decodeURIComponent(token.slice(11)),
+        },
+        body: JSON.stringify(body),
+      })
+    const tooLong = await update({ fullName: 'Viewer', bio: 'x'.repeat(65) })
+    assert.equal(tooLong.status, 422)
+    const saved = await update({ fullName: '', bio: 'Hello', userId: owner.id })
+    assert.equal(saved.status, 302)
+    const refreshed = await User.findOrFail(viewer.id)
+    const untouched = await User.findOrFail(owner.id)
+    assert.equal(refreshed.bio, 'Hello')
+    assert.isNull(refreshed.fullName)
+    assert.isNull(untouched.bio)
+    const cleared = await update({ fullName: '', bio: '' })
+    assert.equal(cleared.status, 302)
+    const clearedUser = await User.findOrFail(viewer.id)
+    assert.isNull(clearedUser.bio)
   })
 })

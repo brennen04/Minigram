@@ -54,6 +54,8 @@ export class PostSchema extends BaseModel {
 
 export class UserSchema extends BaseModel {
   static $columns = [
+    'avatarUrl',
+    'bio',
     'createdAt',
     'email',
     'fullName',
@@ -63,6 +65,10 @@ export class UserSchema extends BaseModel {
     'username',
   ] as const
   $columns = UserSchema.$columns
+  @column()
+  declare avatarUrl: string | null
+  @column()
+  declare bio: string | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column()

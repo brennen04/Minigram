@@ -20,7 +20,7 @@ Constraints: unique `email`; unique `username`. `full_name`, `bio`, and `avatar_
 
 ### Implementation order
 
-The initial users migration created `full_name`, `email`, and `password`; a subsequent migration added a required, unique `username`. Existing users receive `user_<id>` placeholders so their accounts remain usable. `bio` and `avatar_url` will be added in the profile milestone with a new migration.
+The initial users migration created `full_name`, `email`, and `password`; a subsequent migration added a required, unique `username`. Existing users receive `user_<id>` placeholders so their accounts remain usable. A profile migration adds nullable `bio` and `avatar_url`. The agreed bio limit is 64 characters; SQLite does not enforce the declared string length, so the future profile validator must enforce it.
 
 ## `posts`
 

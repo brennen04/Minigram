@@ -4,6 +4,8 @@ Record significant architecture decisions concisely as work proceeds. The archit
 
 ## Application and data
 
+- **Profile fields:** Nullable bio and avatar path columns preserve existing accounts. Bio is limited to 64 characters by the edit validator because SQLite does not enforce string lengths; avatar files remain outside SQLite.
+- **Profile text editing:** An authenticated action updates only the session user, validates optional names up to 100 characters and bios up to 64, and redirects to the user's profile. Empty text is stored as null. Avatar upload remains separate.
 - **Read-only profiles:** Authenticated users can view a username-based profile and its posts through an Inertia page. The response selects public profile fields; profile navigation, editing, bio and avatar uploads remain future steps. The initial query loads all of a user's posts; pagination may be needed as the collection grows.
 - **Decision:** One AdonisJS modular monolith with React and Inertia; AdonisJS owns routes. **Why:** One application handles authentication, page navigation, and data without a separate API. **Tradeoff:** The frontend and backend deploy together.
 - **Decision:** SQLite for local development and MVP; images are stored separately and posts hold their path or URL. **Why:** Simple local setup and no binary image data in SQLite. **Deployment question:** File-backed SQLite needs durable writable storage; verify the host or propose a compatible persistent database before deployment. A stack change requires explicit approval.

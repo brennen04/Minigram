@@ -48,6 +48,12 @@ const routes = {
     tokens: [{"old":"/feed","type":0,"val":"feed","end":""}],
     types: placeholder as Registry['feed.index']['types'],
   },
+  'profile.update': {
+    methods: ["PATCH"],
+    pattern: '/settings/profile',
+    tokens: [{"old":"/settings/profile","type":0,"val":"settings","end":""},{"old":"/settings/profile","type":0,"val":"profile","end":""}],
+    types: placeholder as Registry['profile.update']['types'],
+  },
   'users.show': {
     methods: ["GET","HEAD"],
     pattern: '/users/:username',

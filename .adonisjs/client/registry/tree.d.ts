@@ -18,6 +18,9 @@ export interface ApiDefinition {
   feed: {
     index: typeof routes['feed.index']
   }
+  profile: {
+    update: typeof routes['profile.update']
+  }
   users: {
     show: typeof routes['users.show']
   }

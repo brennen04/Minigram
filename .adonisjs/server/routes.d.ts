@@ -11,6 +11,7 @@ export type ScannedRoutes = {
     'session.create': { paramsTuple?: []; params?: {} }
     'session.store': { paramsTuple?: []; params?: {} }
     'feed.index': { paramsTuple?: []; params?: {} }
+    'profile.update': { paramsTuple?: []; params?: {} }
     'users.show': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
     'session.destroy': { paramsTuple?: []; params?: {} }
     'posts.store': { paramsTuple?: []; params?: {} }
@@ -43,6 +44,9 @@ export type ScannedRoutes = {
     'posts.store': { paramsTuple?: []; params?: {} }
     'comments.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'likes.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+  }
+  PATCH: {
+    'profile.update': { paramsTuple?: []; params?: {} }
   }
   DELETE: {
     'posts.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
