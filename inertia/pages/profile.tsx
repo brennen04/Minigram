@@ -3,6 +3,14 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
 import { useForm } from '@inertiajs/react'
 import { useState, type FormEvent } from 'react'
 
@@ -18,6 +26,13 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
   const [editing, setEditing] = useState(false)
   const [requestError, setRequestError] = useState('')
   const form = useForm({ fullName: profile.fullName || '', bio: profile.bio || '' })
+  function changeEditing(open: boolean) {
+    if (form.processing) return
+    form.setData({ fullName: profile.fullName || '', bio: profile.bio || '' })
+    form.clearErrors()
+    setRequestError('')
+    setEditing(open)
+  }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setRequestError('')
@@ -53,10 +68,56 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
                   <p className="mt-1 text-sm text-muted-foreground">@{profile.username}</p>
                 )}
               </div>
-              {profile.canEdit && !editing && (
-                <Button variant="outline" onClick={() => setEditing(true)}>
-                  Edit profile
-                </Button>
+              {profile.canEdit && (
+                <Dialog open={editing} onOpenChange={changeEditing}>
+                  <DialogTrigger render={<Button variant="outline" />}>Edit profile</DialogTrigger>
+                  <DialogContent
+                    showCloseButton={!form.processing}
+                    className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+                  >
+                    <DialogHeader>
+                      <DialogTitle>Edit profile</DialogTitle>
+                      <DialogDescription>Update your name and bio.</DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={submit} className="space-y-4">
+                      <div className="space-y-2">
+                        <label htmlFor="profile-name-input">Full name</label>
+                        <Input
+                          id="profile-name-input"
+                          value={form.data.fullName}
+                          maxLength={100}
+                          onChange={(event) => form.setData('fullName', event.target.value)}
+                        />
+                        {form.errors.fullName && <p role="alert">{form.errors.fullName}</p>}
+                      </div>
+                      <div className="space-y-2">
+                        <label htmlFor="profile-bio">Bio</label>
+                        <Textarea
+                          id="profile-bio"
+                          value={form.data.bio}
+                          maxLength={64}
+                          onChange={(event) => form.setData('bio', event.target.value)}
+                        />
+                        <p>{form.data.bio.length}/64</p>
+                        {form.errors.bio && <p role="alert">{form.errors.bio}</p>}
+                      </div>
+                      {requestError && <p role="alert">{requestError}</p>}
+                      <div className="flex gap-2">
+                        <Button type="submit" disabled={form.processing}>
+                          Save
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={form.processing}
+                          onClick={() => changeEditing(false)}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </form>
+                  </DialogContent>
+                </Dialog>
               )}
             </div>
             {profile.bio && (
@@ -67,49 +128,6 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
           </div>
         </div>
       </div>
-      {profile.canEdit && editing && (
-        <form onSubmit={submit} className="mb-6 space-y-4">
-          <div>
-            <label htmlFor="profile-name-input">Full name</label>
-            <Input
-              id="profile-name-input"
-              value={form.data.fullName}
-              maxLength={100}
-              onChange={(event) => form.setData('fullName', event.target.value)}
-            />
-            {form.errors.fullName && <p role="alert">{form.errors.fullName}</p>}
-          </div>
-          <div>
-            <label htmlFor="profile-bio">Bio</label>
-            <Textarea
-              id="profile-bio"
-              value={form.data.bio}
-              maxLength={64}
-              onChange={(event) => form.setData('bio', event.target.value)}
-            />
-            <p>{form.data.bio.length}/64</p>
-            {form.errors.bio && <p role="alert">{form.errors.bio}</p>}
-          </div>
-          {requestError && <p role="alert">{requestError}</p>}
-          <div className="flex gap-2">
-            <Button type="submit" disabled={form.processing}>
-              Save
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={form.processing}
-              onClick={() => {
-                form.setData({ fullName: profile.fullName || '', bio: profile.bio || '' })
-                form.clearErrors()
-                setEditing(false)
-              }}
-            >
-              Cancel
-            </Button>
-          </div>
-        </form>
-      )}
       <h2 className="mb-4 text-lg font-semibold">Posts</h2>
       {profile.posts.length === 0 ? (
         <p className="text-sm text-muted-foreground">No posts yet.</p>
