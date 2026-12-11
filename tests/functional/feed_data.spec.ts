@@ -42,6 +42,8 @@ test.group('Feed data', (group) => {
     assert.equal(find(forA, post.id).likesCount, 2)
     assert.isTrue(find(forA, post.id).isLikedByCurrentUser)
     assert.isTrue(find(forB, post.id).isLikedByCurrentUser)
+    assert.isTrue(find(forA, post.id).canDelete)
+    assert.isFalse(find(forB, post.id).canDelete)
     assert.equal(find(forA, empty.id).likesCount, 1)
     assert.isFalse(find(forA, empty.id).isLikedByCurrentUser)
     assert.isTrue(find(forB, empty.id).isLikedByCurrentUser)
