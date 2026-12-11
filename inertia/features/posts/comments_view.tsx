@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { router, useForm } from '@inertiajs/react'
+import { Link } from '@adonisjs/inertia/react'
 import type { SelectedComments } from '@/pages/feed'
 import { useEffect, useState, type FormEvent } from 'react'
 import { urlFor } from '~/client'
@@ -111,11 +112,23 @@ export default function CommentsView({
           <ul className="space-y-4">
             {data.comments.map((comment) => (
               <li key={comment.id} className="flex gap-3">
-                <Avatar aria-hidden="true">
-                  <AvatarFallback>{comment.username.slice(0, 2).toUpperCase()}</AvatarFallback>
-                </Avatar>
+                <Link
+                  route="users.show"
+                  routeParams={{ username: comment.username }}
+                  aria-label={`View ${comment.username}'s profile`}
+                >
+                  <Avatar aria-hidden="true">
+                    <AvatarFallback>{comment.username.slice(0, 2).toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                </Link>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold">@{comment.username}</p>
+                  <Link
+                    route="users.show"
+                    routeParams={{ username: comment.username }}
+                    className="text-sm font-semibold hover:underline"
+                  >
+                    @{comment.username}
+                  </Link>
                   <p className="whitespace-pre-wrap break-words text-sm">{comment.content}</p>
                   {comment.canDelete && (
                     <Button

@@ -43,6 +43,9 @@ router
 router
   .group(() => {
     router.get('feed', [() => import('#controllers/feed_controller'), 'index']).as('feed.index')
+    router
+      .get('users/:username', [() => import('#controllers/profiles_controller'), 'show'])
+      .as('users.show')
     router.post('logout', [controllers.Session, 'destroy'])
     router.post('posts', [() => import('#controllers/posts_controller'), 'store']).as('posts.store')
     router

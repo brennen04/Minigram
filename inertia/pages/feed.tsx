@@ -2,6 +2,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { router } from '@inertiajs/react'
+import { Link } from '@adonisjs/inertia/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import CreatePostDialog from '@/features/posts/create_post_dialog'
 import LikeButton from '@/features/posts/like_button'
@@ -187,12 +188,24 @@ export default function Feed({
             <div key={post.id}>
               <Card className="min-w-0 gap-0 py-0">
                 <CardHeader className="flex flex-row items-center gap-3 py-4">
-                  <Avatar aria-hidden="true">
-                    <AvatarFallback>
-                      {post.author.username.slice(0, 2).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="font-semibold">@{post.author.username}</span>
+                  <Link
+                    route="users.show"
+                    routeParams={{ username: post.author.username }}
+                    aria-label={`View ${post.author.username}'s profile`}
+                  >
+                    <Avatar aria-hidden="true">
+                      <AvatarFallback>
+                        {post.author.username.slice(0, 2).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Link>
+                  <Link
+                    route="users.show"
+                    routeParams={{ username: post.author.username }}
+                    className="font-semibold hover:underline"
+                  >
+                    @{post.author.username}
+                  </Link>
                   {post.canDelete && (
                     <div className="ml-auto">
                       <PostActions

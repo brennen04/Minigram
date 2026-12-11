@@ -48,6 +48,12 @@ const routes = {
     tokens: [{"old":"/feed","type":0,"val":"feed","end":""}],
     types: placeholder as Registry['feed.index']['types'],
   },
+  'users.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/users/:username',
+    tokens: [{"old":"/users/:username","type":0,"val":"users","end":""},{"old":"/users/:username","type":1,"val":"username","end":""}],
+    types: placeholder as Registry['users.show']['types'],
+  },
   'session.destroy': {
     methods: ["POST"],
     pattern: '/logout',

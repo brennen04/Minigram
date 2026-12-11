@@ -18,6 +18,9 @@ export interface ApiDefinition {
   feed: {
     index: typeof routes['feed.index']
   }
+  users: {
+    show: typeof routes['users.show']
+  }
   posts: {
     store: typeof routes['posts.store']
     destroy: typeof routes['posts.destroy']

@@ -34,11 +34,17 @@ export default function Layout({ children }: { children: ReactElement<Data.Share
               {children.props.user ? (
                 <>
                   <Link route="feed.index">Feed</Link>
-                  <Avatar aria-label={`Signed in as ${children.props.user.username}`}>
-                    <AvatarFallback>
-                      {children.props.user.username.slice(0, 2).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
+                  <Link
+                    route="users.show"
+                    routeParams={{ username: children.props.user.username }}
+                    aria-label="View your profile"
+                  >
+                    <Avatar aria-hidden="true">
+                      <AvatarFallback>
+                        {children.props.user.username.slice(0, 2).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Link>
                   <Form route="session.destroy">
                     <button type="submit"> Logout </button>
                   </Form>
