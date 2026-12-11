@@ -73,13 +73,13 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
                   <DialogTrigger render={<Button variant="outline" />}>Edit profile</DialogTrigger>
                   <DialogContent
                     showCloseButton={!form.processing}
-                    className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+                    className="max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] gap-6 overflow-y-auto p-6 sm:max-w-lg"
                   >
                     <DialogHeader>
                       <DialogTitle>Edit profile</DialogTitle>
                       <DialogDescription>Update your name and bio.</DialogDescription>
                     </DialogHeader>
-                    <form onSubmit={submit} className="space-y-4">
+                    <form onSubmit={submit} className="min-w-0 space-y-5">
                       <div className="space-y-2">
                         <label htmlFor="profile-name-input">Full name</label>
                         <Input
@@ -94,6 +94,7 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
                         <label htmlFor="profile-bio">Bio</label>
                         <Textarea
                           id="profile-bio"
+                          className="min-h-24"
                           value={form.data.bio}
                           maxLength={64}
                           onChange={(event) => form.setData('bio', event.target.value)}
