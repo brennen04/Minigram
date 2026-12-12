@@ -47,6 +47,18 @@ router
       .patch('settings/profile', [() => import('#controllers/profiles_controller'), 'update'])
       .as('profile.update')
     router
+      .post('settings/profile/avatar', [
+        () => import('#controllers/profiles_controller'),
+        'uploadAvatar',
+      ])
+      .as('profile.avatar.store')
+    router
+      .delete('settings/profile/avatar', [
+        () => import('#controllers/profiles_controller'),
+        'removeAvatar',
+      ])
+      .as('profile.avatar.destroy')
+    router
       .get('users/:username', [() => import('#controllers/profiles_controller'), 'show'])
       .as('users.show')
     router.post('logout', [controllers.Session, 'destroy'])

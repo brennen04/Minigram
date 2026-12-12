@@ -2,6 +2,9 @@ import { test } from '@japa/runner'
 import db from '@adonisjs/lucid/services/db'
 import server from '@adonisjs/core/services/server'
 import User from '#models/user'
+import uploads from '#config/uploads'
+import { access, unlink } from 'node:fs/promises'
+import { join } from 'node:path'
 
 test.group('Read-only profile', (group) => {
   group.each.setup(async () => {
@@ -108,5 +111,51 @@ test.group('Read-only profile', (group) => {
     assert.equal(cleared.status, 302)
     const clearedUser = await User.findOrFail(viewer.id)
     assert.isNull(clearedUser.bio)
+    const form = new FormData()
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aXcAAAAASUVORK5CYII=',
+      'base64'
+    )
+    form.append('image', new Blob([png], { type: 'image/png' }), 'avatar.png')
+    const avatarHeaders = {
+      'Cookie': cookie,
+      'X-XSRF-TOKEN': decodeURIComponent(token.slice(11)),
+      'Accept': 'application/json',
+    }
+    const upload = await fetch(`${base}/settings/profile/avatar`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: avatarHeaders,
+      body: form,
+    })
+    assert.equal(upload.status, 302)
+    const withAvatar = await User.findOrFail(viewer.id)
+    assert.match(withAvatar.avatarUrl!, /^\/uploads\/[0-9a-f-]+\.png$/)
+    const file = join(uploads.path, withAvatar.avatarUrl!.slice('/uploads/'.length))
+    try {
+      await access(file)
+      const fake = new FormData()
+      fake.append('image', new Blob(['fake'], { type: 'image/png' }), 'fake.png')
+      const invalid = await fetch(`${base}/settings/profile/avatar`, {
+        method: 'POST',
+        redirect: 'manual',
+        headers: avatarHeaders,
+        body: fake,
+      })
+      assert.equal(invalid.status, 422)
+      const remove = await fetch(`${base}/settings/profile/avatar`, {
+        method: 'DELETE',
+        redirect: 'manual',
+        headers: avatarHeaders,
+      })
+      assert.equal(remove.status, 302)
+      const withoutAvatar = await User.findOrFail(viewer.id)
+      assert.isNull(withoutAvatar.avatarUrl)
+      await assert.rejects(() => access(file))
+    } finally {
+      await unlink(file).catch((error: NodeJS.ErrnoException) => {
+        if (error.code !== 'ENOENT') throw error
+      })
+    }
   })
 })

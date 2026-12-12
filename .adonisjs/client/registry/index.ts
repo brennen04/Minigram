@@ -54,6 +54,18 @@ const routes = {
     tokens: [{"old":"/settings/profile","type":0,"val":"settings","end":""},{"old":"/settings/profile","type":0,"val":"profile","end":""}],
     types: placeholder as Registry['profile.update']['types'],
   },
+  'profile.avatar.store': {
+    methods: ["POST"],
+    pattern: '/settings/profile/avatar',
+    tokens: [{"old":"/settings/profile/avatar","type":0,"val":"settings","end":""},{"old":"/settings/profile/avatar","type":0,"val":"profile","end":""},{"old":"/settings/profile/avatar","type":0,"val":"avatar","end":""}],
+    types: placeholder as Registry['profile.avatar.store']['types'],
+  },
+  'profile.avatar.destroy': {
+    methods: ["DELETE"],
+    pattern: '/settings/profile/avatar',
+    tokens: [{"old":"/settings/profile/avatar","type":0,"val":"settings","end":""},{"old":"/settings/profile/avatar","type":0,"val":"profile","end":""},{"old":"/settings/profile/avatar","type":0,"val":"avatar","end":""}],
+    types: placeholder as Registry['profile.avatar.destroy']['types'],
+  },
   'users.show': {
     methods: ["GET","HEAD"],
     pattern: '/users/:username',

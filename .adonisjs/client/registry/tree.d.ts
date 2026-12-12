@@ -20,6 +20,10 @@ export interface ApiDefinition {
   }
   profile: {
     update: typeof routes['profile.update']
+    avatar: {
+      store: typeof routes['profile.avatar.store']
+      destroy: typeof routes['profile.avatar.destroy']
+    }
   }
   users: {
     show: typeof routes['users.show']

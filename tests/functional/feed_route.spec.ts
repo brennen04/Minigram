@@ -104,8 +104,12 @@ test.group('Feed route', (group) => {
     assert.equal(commentsPage.props.selectedComments.comments[0].content, 'Hello')
     assert.equal(commentsPage.props.selectedComments.comments[0].username, user.username)
     assert.isTrue(commentsPage.props.selectedComments.comments[0].canDelete)
-    assert.equal((await fetch(`${base}/feed?commentsPost=invalid`, { headers })).status, 400)
-    assert.equal((await fetch(`${base}/feed?commentsPost=999999`, { headers })).status, 404)
+    const invalidCommentsPostResponse = await fetch(`${base}/feed?commentsPost=invalid`, {
+      headers,
+    })
+    assert.equal(invalidCommentsPostResponse.status, 400)
+    const missingCommentsPostResponse = await fetch(`${base}/feed?commentsPost=999999`, { headers })
+    assert.equal(missingCommentsPostResponse.status, 404)
     const cursor = first.props.feed.nextCursor
     assert.exists(cursor)
     const params = new URLSearchParams({

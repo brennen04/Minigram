@@ -103,6 +103,30 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/profiles_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'profile.avatar.store': {
+    methods: ["POST"]
+    pattern: '/settings/profile/avatar'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/avatar').avatarValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/avatar').avatarValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/profiles_controller').default['uploadAvatar']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/profiles_controller').default['uploadAvatar']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'profile.avatar.destroy': {
+    methods: ["DELETE"]
+    pattern: '/settings/profile/avatar'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/profiles_controller').default['removeAvatar']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/profiles_controller').default['removeAvatar']>>>
+    }
+  }
   'users.show': {
     methods: ["GET","HEAD"]
     pattern: '/users/:username'
