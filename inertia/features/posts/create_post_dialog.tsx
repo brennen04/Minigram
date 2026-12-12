@@ -118,7 +118,7 @@ export default function CreatePostDialog({ onCreated }: { onCreated: () => void 
               value={form.data.caption}
               maxLength={128}
               wrap="soft"
-              className="field-sizing-fixed min-w-0 max-w-full resize-y break-all"
+              className="field-sizing-fixed min-w-0 max-w-full break-all"
               aria-invalid={!!form.errors.caption}
               onChange={(event) => form.setData('caption', event.target.value)}
             />
