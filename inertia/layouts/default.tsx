@@ -3,7 +3,7 @@ import { toast, Toaster } from 'sonner'
 import { usePage } from '@inertiajs/react'
 import { type ReactElement, useEffect } from 'react'
 import { Form, Link } from '@adonisjs/inertia/react'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 
 export default function Layout({ children }: { children: ReactElement<Data.SharedProps> }) {
   const { url, flash } = usePage()
@@ -40,6 +40,9 @@ export default function Layout({ children }: { children: ReactElement<Data.Share
                     aria-label="View your profile"
                   >
                     <Avatar aria-hidden="true">
+                      {children.props.user.avatarUrl && (
+                        <AvatarImage src={children.props.user.avatarUrl} alt="" />
+                      )}
                       <AvatarFallback>
                         {children.props.user.username.slice(0, 2).toUpperCase()}
                       </AvatarFallback>

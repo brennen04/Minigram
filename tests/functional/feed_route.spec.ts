@@ -73,6 +73,7 @@ test.group('Feed route', (group) => {
     const first = (await firstResponse.json()) as {
       component: string
       props: {
+        user: { avatarUrl: string | null }
         feed: {
           posts: {
             id: number
@@ -86,6 +87,7 @@ test.group('Feed route', (group) => {
       }
     }
     assert.equal(first.component, 'feed')
+    assert.equal(first.props.user.avatarUrl, '/uploads/avatar.png')
     assert.lengthOf(first.props.feed.posts, 20)
     assert.equal(first.props.feed.posts[0].author.avatarUrl, '/uploads/avatar.png')
     const likedPost = first.props.feed.posts.find((post) => post.id === ownPost.id)
