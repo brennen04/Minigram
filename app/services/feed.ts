@@ -40,7 +40,7 @@ export async function getFeed(userId: number, cursor?: FeedCursor) {
       imageUrl: post.imageUrl,
       caption: post.caption,
       createdAt: post.createdAt.toISO(),
-      author: { username: post.author.username },
+      author: { username: post.author.username, avatarUrl: post.author.avatarUrl },
       canDelete: post.userId === userId,
       likesCount: Number(post.$extras.likes_count),
       commentsCount: Number(post.$extras.comments_count),

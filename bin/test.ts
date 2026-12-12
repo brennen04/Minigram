@@ -12,6 +12,8 @@
 
 process.env.NODE_ENV = 'test'
 process.env.PORT = '0'
+// Functional tests connect to IPv4 loopback; do not inherit the development host.
+process.env.HOST = '127.0.0.1'
 
 import 'reflect-metadata'
 import { Ignitor, prettyPrintError } from '@adonisjs/core'

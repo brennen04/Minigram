@@ -24,6 +24,7 @@ test.group('Feed route', (group) => {
       username: 'feed_author',
       email: 'feed@example.com',
       password: 'password123',
+      avatarUrl: '/uploads/avatar.png',
     })
     for (let i = 0; i < 21; i++)
       await user.related('posts').create({ imageUrl: `/uploads/${i}.jpg` })
@@ -75,6 +76,7 @@ test.group('Feed route', (group) => {
         feed: {
           posts: {
             id: number
+            author: { username: string; avatarUrl: string | null }
             likesCount: number
             commentsCount: number
             isLikedByCurrentUser: boolean
@@ -85,6 +87,7 @@ test.group('Feed route', (group) => {
     }
     assert.equal(first.component, 'feed')
     assert.lengthOf(first.props.feed.posts, 20)
+    assert.equal(first.props.feed.posts[0].author.avatarUrl, '/uploads/avatar.png')
     const likedPost = first.props.feed.posts.find((post) => post.id === ownPost.id)
     assert.equal(likedPost?.likesCount, 1)
     assert.equal(likedPost?.commentsCount, 1)

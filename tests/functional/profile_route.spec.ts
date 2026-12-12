@@ -80,6 +80,7 @@ test.group('Read-only profile', (group) => {
       username: owner.username,
       fullName: 'Profile Owner',
       bio: null,
+      avatarUrl: null,
       canEdit: false,
       posts: [{ id: post.id, imageUrl: '/uploads/owner.jpg', caption: 'Hello' }],
     })

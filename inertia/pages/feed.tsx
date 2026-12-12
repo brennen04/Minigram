@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { router } from '@inertiajs/react'
@@ -14,7 +14,7 @@ type FeedPost = {
   id: number
   imageUrl: string
   caption: string | null
-  author: { username: string }
+  author: { username: string; avatarUrl: string | null }
   likesCount: number
   commentsCount: number
   isLikedByCurrentUser: boolean
@@ -194,6 +194,7 @@ export default function Feed({
                     aria-label={`View ${post.author.username}'s profile`}
                   >
                     <Avatar aria-hidden="true">
+                      {post.author.avatarUrl && <AvatarImage src={post.author.avatarUrl} alt="" />}
                       <AvatarFallback>
                         {post.author.username.slice(0, 2).toUpperCase()}
                       </AvatarFallback>
