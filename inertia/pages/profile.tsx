@@ -26,6 +26,7 @@ type Profile = {
 export default function ProfilePage({ profile }: { profile: Profile }) {
   const [editing, setEditing] = useState(false)
   const [requestError, setRequestError] = useState('')
+  const [removePhoto, setRemovePhoto] = useState(false)
   const form = useForm({ fullName: profile.fullName || '', bio: profile.bio || '' })
   const avatarForm = useForm<{ image: File | null }>({ image: null })
   const [preview, setPreview] = useState<string | null>(null)
@@ -40,56 +41,53 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
     form.clearErrors()
     avatarForm.reset()
     avatarForm.clearErrors()
+    setRemovePhoto(false)
     setRequestError('')
     setEditing(open)
-  }
-  function saveAvatar() {
-    setRequestError('')
-    avatarForm.post('/settings/profile/avatar', {
-      preserveScroll: true,
-      preserveState: true,
-      onSuccess: () => avatarForm.reset(),
-      onHttpException: () => {
-        setRequestError('Could not save photo. Please try again.')
-        return false
-      },
-      onNetworkError: () => {
-        setRequestError('Connection failed. Please try again.')
-        return false
-      },
-    })
-  }
-  function removeAvatar() {
-    setRequestError('')
-    avatarForm.delete('/settings/profile/avatar', {
-      preserveScroll: true,
-      preserveState: true,
-      onSuccess: () => avatarForm.reset(),
-      onHttpException: () => {
-        setRequestError('Could not remove photo. Please try again.')
-        return false
-      },
-      onNetworkError: () => {
-        setRequestError('Connection failed. Please try again.')
-        return false
-      },
-    })
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setRequestError('')
-    form.patch('/settings/profile', {
+    const saveProfile = () =>
+      form.patch('/settings/profile', {
+        preserveScroll: true,
+        onSuccess: () => setEditing(false),
+        onHttpException: () => {
+          setRequestError('Could not update profile. Please try again.')
+          return false
+        },
+        onNetworkError: () => {
+          setRequestError('Connection failed. Please try again.')
+          return false
+        },
+      })
+    if (!avatarForm.data.image && !removePhoto) {
+      saveProfile()
+      return
+    }
+    let photoSaved = false
+    const options = {
       preserveScroll: true,
-      onSuccess: () => setEditing(false),
+      preserveState: true,
+      onSuccess: () => {
+        photoSaved = true
+        avatarForm.reset()
+        setRemovePhoto(false)
+      },
+      onFinish: () => {
+        if (photoSaved) saveProfile()
+      },
       onHttpException: () => {
-        setRequestError('Could not update profile. Please try again.')
-        return false
+        setRequestError('Could not update photo. Please try again.')
+        return false as const
       },
       onNetworkError: () => {
         setRequestError('Connection failed. Please try again.')
-        return false
+        return false as const
       },
-    })
+    }
+    if (avatarForm.data.image) avatarForm.post('/settings/profile/avatar', options)
+    else avatarForm.delete('/settings/profile/avatar', options)
   }
   return (
     <section className="mx-auto w-full max-w-3xl px-4 py-8" aria-labelledby="profile-name">
@@ -128,14 +126,17 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
                           Profile photo
                         </label>
                         <Avatar className="size-20" aria-hidden="true">
-                          {((avatarForm.data.image && preview) || profile.avatarUrl) && (
-                            <AvatarImage
-                              src={
-                                (avatarForm.data.image && preview) || profile.avatarUrl || undefined
-                              }
-                              alt=""
-                            />
-                          )}
+                          {!removePhoto &&
+                            ((avatarForm.data.image && preview) || profile.avatarUrl) && (
+                              <AvatarImage
+                                src={
+                                  (avatarForm.data.image && preview) ||
+                                  profile.avatarUrl ||
+                                  undefined
+                                }
+                                alt=""
+                              />
+                            )}
                           <AvatarFallback>
                             {profile.username.slice(0, 2).toUpperCase()}
                           </AvatarFallback>
@@ -148,6 +149,7 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
                           onChange={(event) => {
                             const file = event.target.files?.[0] || null
                             avatarForm.setData('image', file)
+                            setRemovePhoto(false)
                             setPreview(file ? URL.createObjectURL(file) : null)
                             avatarForm.clearErrors()
                           }}
@@ -156,29 +158,14 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
                           JPEG, PNG or WebP, up to 5 MB.
                         </p>
                         {avatarForm.errors.image && <p role="alert">{avatarForm.errors.image}</p>}
-                        {avatarForm.data.image && (
-                          <p className="text-sm text-muted-foreground">
-                            Save the photo before saving your profile.
-                          </p>
-                        )}
-                        {avatarForm.data.image && (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            disabled={avatarForm.processing || form.processing}
-                            onClick={saveAvatar}
-                          >
-                            {avatarForm.processing ? 'Saving photo…' : 'Save photo'}
-                          </Button>
-                        )}
                         {profile.avatarUrl && !avatarForm.data.image && (
                           <Button
                             type="button"
                             variant="outline"
                             disabled={avatarForm.processing || form.processing}
-                            onClick={removeAvatar}
+                            onClick={() => setRemovePhoto(!removePhoto)}
                           >
-                            Remove photo
+                            {removePhoto ? 'Keep photo' : 'Remove photo'}
                           </Button>
                         )}
                       </div>
@@ -214,12 +201,7 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
                         >
                           Cancel
                         </Button>
-                        <Button
-                          type="submit"
-                          disabled={
-                            form.processing || avatarForm.processing || !!avatarForm.data.image
-                          }
-                        >
+                        <Button type="submit" disabled={form.processing || avatarForm.processing}>
                           Save
                         </Button>
                       </div>
