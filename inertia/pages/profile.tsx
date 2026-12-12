@@ -205,15 +205,7 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
                         {form.errors.bio && <p role="alert">{form.errors.bio}</p>}
                       </div>
                       {requestError && <p role="alert">{requestError}</p>}
-                      <div className="flex gap-2">
-                        <Button
-                          type="submit"
-                          disabled={
-                            form.processing || avatarForm.processing || !!avatarForm.data.image
-                          }
-                        >
-                          Save
-                        </Button>
+                      <div className="flex justify-end gap-2">
                         <Button
                           type="button"
                           variant="outline"
@@ -221,6 +213,14 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
                           onClick={() => changeEditing(false)}
                         >
                           Cancel
+                        </Button>
+                        <Button
+                          type="submit"
+                          disabled={
+                            form.processing || avatarForm.processing || !!avatarForm.data.image
+                          }
+                        >
+                          Save
                         </Button>
                       </div>
                     </form>
