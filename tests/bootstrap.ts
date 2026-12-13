@@ -7,6 +7,9 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import { browserClient } from '@japa/browser-client'
 import { authBrowserClient } from '@adonisjs/auth/plugins/browser_client'
 import { sessionBrowserClient } from '@adonisjs/session/plugins/browser_client'
+import { chromium } from 'playwright'
+
+const chromiumExecutable = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
 
 /**
  * This file is imported by the "bin/test.ts" entrypoint file
@@ -20,7 +23,12 @@ export const plugins: Config['plugins'] = [
   assert(),
   pluginAdonisJS(app),
   dbAssertions(app),
-  browserClient({ runInSuites: ['browser'] }),
+  browserClient({
+    runInSuites: ['browser'],
+    launcher: chromiumExecutable
+      ? (options) => chromium.launch({ ...options, executablePath: chromiumExecutable })
+      : undefined,
+  }),
   sessionBrowserClient(app),
   authBrowserClient(app),
 ]

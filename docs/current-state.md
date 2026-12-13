@@ -15,7 +15,7 @@
 | M5 Social interaction | Implemented; further manual verification useful | Likes, unlikes, comment creation, and author-only comment deletion are present. The developer previously confirmed the comment flow; verify likes with two accounts. |
 | M6 Profiles | Implemented; verification remains | Authenticated profiles show posts, bio and avatar. Owners can edit their name, bio and avatar in a dialog. Verify upload, removal and combined save; profile posts load without pagination. |
 | M7 Following | Implemented; verification remains | The profile shows follower and following counts and provides follow/unfollow controls. Verify the complete two-account flow, including counts after refresh and mobile layout. |
-| M8 Quality | In progress | Functional coverage exists, but responsive design, accessibility, error handling, and end-to-end browser verification need a deliberate pass. |
+| M8 Quality | In progress | Functional and browser tests cover selected failure and timing cases. Responsive design, accessibility, and broader browser verification still need a deliberate pass. |
 | M9 Deployment | Not completed | Database and upload paths are configurable; hosting, persistent storage, backups, and deployment verification remain open. |
 | M10 Portfolio polish | Not completed | README, screenshots, demo account, deployed URL, and other portfolio materials remain. |
 
@@ -43,3 +43,4 @@ Verify M7 with two accounts, including follow, unfollow, counts, refresh, loadin
 
 - On December 13, focused follow and profile route tests passed and backend and frontend TypeScript checks passed. The full suite and full lint were not rerun for the latest changes.
 - The developer confirmed that recent toast notifications work. A full two-account follow and unfollow verification remains to be recorded.
+- The M8 edge case run passed 44 functional and 3 browser tests. The new cases cover failed post insert cleanup, timestamp ties across three feed pages, profile text limits, a failed text save after an avatar upload, and two orderings of overlapping comment requests. The browser suite ran using locally installed Chrome.

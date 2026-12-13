@@ -85,11 +85,20 @@ Open [http://localhost:3333](http://localhost:3333). The default local SQLite da
 ## Checks
 
 ```bash
-npm test           # Run functional tests
+npm test functional # Run the functional suite
 npm run lint       # Check lint rules
 npm run typecheck  # Check backend and frontend TypeScript
 npm run build      # Create a production build
 ```
+
+Run the browser suite with Playwright's Chromium:
+
+```bash
+npx playwright install chromium --only-shell
+npm test browser
+```
+
+To use a local Chrome or Chromium installation, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to the absolute path of the browser executable before running the browser suite.
 
 ## Documentation
 
