@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useForm } from '@inertiajs/react'
+import { toast } from 'sonner'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -45,6 +46,7 @@ export default function CreatePostDialog({ onCreated }: { onCreated: () => void 
         resetForm()
         setOpen(false)
         onCreated()
+        toast.success('Post shared.')
       },
       onHttpException: () => {
         setRequestError('Could not create the post. Please try again.')

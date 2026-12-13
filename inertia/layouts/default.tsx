@@ -63,7 +63,7 @@ export default function Layout({ children }: { children: ReactElement<Data.Share
         </div>
       </header>
       <main>{children}</main>
-      <Toaster position="top-center" richColors />
+      <Toaster position="top-center" />
     </>
   )
 }

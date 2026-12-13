@@ -5,6 +5,7 @@ Record significant architecture decisions concisely as work proceeds. The archit
 ## Application and data
 
 - **Following counts:** Store each directed relationship in a follows table and calculate counts from its rows. A unique index prevents duplicate pairs and a reverse index supports follower lookups. This avoids synchronizing stored counters on every change. If measured read costs become significant, counts can later be stored and maintained transactionally using the relationship rows as the source for rebuilding them.
+- **Profile follow data:** Profile responses calculate follower and following totals and check the viewer's relationship using three indexed queries. This keeps each query understandable while adding database work to each profile request.
 - **Follow actions:** Authenticated actions derive the follower from the session, reject self-following, and use a unique constraint with conflict handling to make follow retries safe. Unfollow removes only the session user's relationship. Both redirect to the target profile.
 - **Profile fields:** Nullable bio and avatar path columns preserve existing accounts. Bio is limited to 64 characters by the edit validator because SQLite does not enforce string lengths; avatar files remain outside SQLite.
 - **Profile text editing:** An authenticated action updates only the session user, validates optional names up to 100 characters and bios up to 64, and redirects to the user's profile. Empty text is stored as null. Avatar upload remains separate.

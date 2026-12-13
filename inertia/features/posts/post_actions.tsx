@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react'
 import { Ellipsis } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -40,7 +41,10 @@ export default function PostActions({
       preserveState: true,
       preserveUrl: true,
       onSuccess: (page) => {
-        if (page.component === 'feed') onDeleted()
+        if (page.component === 'feed') {
+          onDeleted()
+          toast.error('Post deleted.')
+        }
       },
       onError: reportError,
       onHttpException: () => {

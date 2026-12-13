@@ -8,10 +8,17 @@ import { mkdir, readFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { errors } from '@vinejs/vine'
 import { deletePostImage } from '#services/delete_post_image'
+import db from '@adonisjs/lucid/services/db'
 
 export default class ProfilesController {
   async show({ params, inertia, auth }: HttpContext) {
     const user = await User.findByOrFail('username', params.username)
+    const viewer = auth.getUserOrFail()
+    const [followers, following, relationship] = await Promise.all([
+      db.from('follows').where('following_id', user.id).count('* as total').first(),
+      db.from('follows').where('follower_id', user.id).count('* as total').first(),
+      db.from('follows').where('follower_id', viewer.id).where('following_id', user.id).first(),
+    ])
     const posts = await user
       .related('posts')
       .query()
@@ -19,11 +26,15 @@ export default class ProfilesController {
       .orderBy('id', 'desc')
     return inertia.render('profile', {
       profile: {
+        id: user.id,
         username: user.username,
         fullName: user.fullName,
         bio: user.bio,
         avatarUrl: user.avatarUrl,
-        canEdit: user.id === auth.getUserOrFail().id,
+        canEdit: user.id === viewer.id,
+        followersCount: Number(followers?.total ?? 0),
+        followingCount: Number(following?.total ?? 0),
+        isFollowing: Boolean(relationship),
         posts: posts.map((post) => ({
           id: post.id,
           imageUrl: post.imageUrl,

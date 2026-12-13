@@ -77,13 +77,41 @@ test.group('Read-only profile', (group) => {
     const page = (await response.json()) as { component: string; props: { profile: unknown } }
     assert.equal(page.component, 'profile')
     assert.deepEqual(page.props.profile, {
+      id: owner.id,
       username: owner.username,
       fullName: 'Profile Owner',
       bio: null,
       avatarUrl: null,
       canEdit: false,
+      followersCount: 0,
+      followingCount: 0,
+      isFollowing: false,
       posts: [{ id: post.id, imageUrl: '/uploads/owner.jpg', caption: 'Hello' }],
     })
+    const other = await User.create({
+      username: 'profile_other',
+      email: 'profile-other@example.com',
+      password: 'password123',
+    })
+    await db.table('follows').insert([
+      { follower_id: viewer.id, following_id: owner.id, created_at: new Date() },
+      { follower_id: other.id, following_id: owner.id, created_at: new Date() },
+      { follower_id: owner.id, following_id: other.id, created_at: new Date() },
+    ])
+    const followedResponse = await fetch(`${base}/users/${owner.username}`, { headers })
+    const followedPage = (await followedResponse.json()) as {
+      props: { profile: { followersCount: number; followingCount: number; isFollowing: boolean } }
+    }
+    assert.equal(followedPage.props.profile.followersCount, 2)
+    assert.equal(followedPage.props.profile.followingCount, 1)
+    assert.isTrue(followedPage.props.profile.isFollowing)
+    const ownResponse = await fetch(`${base}/users/${viewer.username}`, { headers })
+    const ownPage = (await ownResponse.json()) as {
+      props: { profile: { followersCount: number; followingCount: number; isFollowing: boolean } }
+    }
+    assert.equal(ownPage.props.profile.followersCount, 0)
+    assert.equal(ownPage.props.profile.followingCount, 1)
+    assert.isFalse(ownPage.props.profile.isFollowing)
     const missing = await fetch(`${base}/users/missing_user`, { headers })
     assert.equal(missing.status, 404)
     const token = updated.find((item) => item.startsWith('XSRF-TOKEN=')) || xsrf

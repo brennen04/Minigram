@@ -11,15 +11,20 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
-import { useForm } from '@inertiajs/react'
+import { router, useForm } from '@inertiajs/react'
 import { useEffect, useState, type FormEvent } from 'react'
+import { toast } from 'sonner'
 
 type Profile = {
+  id: number
   username: string
   fullName: string | null
   bio: string | null
   avatarUrl: string | null
   canEdit: boolean
+  followersCount: number
+  followingCount: number
+  isFollowing: boolean
   posts: { id: number; imageUrl: string; caption: string | null }[]
 }
 
@@ -27,6 +32,8 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
   const [editing, setEditing] = useState(false)
   const [requestError, setRequestError] = useState('')
   const [removePhoto, setRemovePhoto] = useState(false)
+  const [followLoading, setFollowLoading] = useState(false)
+  const [followError, setFollowError] = useState('')
   const form = useForm({ fullName: profile.fullName || '', bio: profile.bio || '' })
   const avatarForm = useForm<{ image: File | null }>({ image: null })
   const [preview, setPreview] = useState<string | null>(null)
@@ -51,7 +58,11 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
     const saveProfile = () =>
       form.patch('/settings/profile', {
         preserveScroll: true,
-        onSuccess: () => setEditing(false),
+        onSuccess: () => {
+          setEditing(false)
+          if (removePhoto) toast.error('Profile saved and photo removed.')
+          else toast.success('Profile saved.')
+        },
         onHttpException: () => {
           setRequestError('Could not update profile. Please try again.')
           return false
@@ -88,6 +99,35 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
     }
     if (avatarForm.data.image) avatarForm.post('/settings/profile/avatar', options)
     else avatarForm.delete('/settings/profile/avatar', options)
+  }
+  function toggleFollow() {
+    if (followLoading) return
+    setFollowLoading(true)
+    setFollowError('')
+    const options = {
+      preserveScroll: true,
+      preserveState: true,
+      onSuccess: () => {
+        toast(
+          profile.isFollowing
+            ? `You unfollowed @${profile.username}.`
+            : `You're now following @${profile.username}.`
+        )
+      },
+      onError: () => setFollowError('Could not update follow. Please try again.'),
+      onHttpException: () => {
+        setFollowError('Could not update follow. Please try again.')
+        return false as const
+      },
+      onNetworkError: () => {
+        setFollowError('Connection failed. Please try again.')
+        return false as const
+      },
+      onFinish: () => setFollowLoading(false),
+    }
+    const url = `/users/${profile.id}/follow`
+    if (profile.isFollowing) router.delete(url, options)
+    else router.post(url, {}, options)
   }
   return (
     <section className="mx-auto w-full max-w-3xl px-4 py-8" aria-labelledby="profile-name">
@@ -210,7 +250,37 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
                   </DialogContent>
                 </Dialog>
               )}
+              {!profile.canEdit && (
+                <Button
+                  type="button"
+                  variant={profile.isFollowing ? 'outline' : 'default'}
+                  disabled={followLoading}
+                  onClick={toggleFollow}
+                  className={followLoading ? 'follow-loading' : undefined}
+                >
+                  {followLoading
+                    ? profile.isFollowing
+                      ? 'Unfollowing…'
+                      : 'Following…'
+                    : profile.isFollowing
+                      ? 'Following'
+                      : 'Follow'}
+                </Button>
+              )}
             </div>
+            <div className="mt-4 flex flex-wrap gap-x-5 text-sm">
+              <span>
+                <strong>{profile.followersCount}</strong> followers
+              </span>
+              <span>
+                <strong>{profile.followingCount}</strong> following
+              </span>
+            </div>
+            {followError && (
+              <p role="alert" className="mt-2 text-sm text-destructive">
+                {followError}
+              </p>
+            )}
             {profile.bio && (
               <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-relaxed">
                 {profile.bio}
