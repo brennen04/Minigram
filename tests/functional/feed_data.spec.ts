@@ -121,4 +121,49 @@ test.group('Feed data', (group) => {
       page2.posts[0].id
     )
   })
+
+  test('returns all posts in order when timestamps tie across three pages', async ({ assert }) => {
+    const user = await User.create({
+      username: 'feed_ties',
+      email: 'feed-ties@example.com',
+      password: 'password123',
+    })
+    const timestampGroups = [
+      '2026-01-03 12:00:00.000',
+      '2026-01-02 12:00:00.000',
+      '2026-01-01 12:00:00.000',
+    ]
+    const idsByTimestamp: number[][] = [[], [], []]
+    // Interleave the IDs so ordering by ID alone cannot produce the expected result.
+    for (let index = 0; index < 41; index++) {
+      const groupIndex = index % timestampGroups.length
+      const post = await user.related('posts').create({ imageUrl: '/uploads/photo.jpg' })
+      await db
+        .from('posts')
+        .where('id', post.id)
+        .update({ created_at: timestampGroups[groupIndex] })
+      idsByTimestamp[groupIndex].unshift(post.id)
+    }
+    const expectedIds = idsByTimestamp.flat()
+
+    const first = await getFeed(user.id)
+    if (!first.nextCursor) throw new Error('Expected a cursor for the second page')
+    const second = await getFeed(user.id, first.nextCursor)
+    if (!second.nextCursor) throw new Error('Expected a cursor for the third page')
+    const third = await getFeed(user.id, second.nextCursor)
+
+    assert.deepEqual(
+      first.posts.map((post) => post.id),
+      expectedIds.slice(0, 20)
+    )
+    assert.deepEqual(
+      second.posts.map((post) => post.id),
+      expectedIds.slice(20, 40)
+    )
+    assert.deepEqual(
+      third.posts.map((post) => post.id),
+      expectedIds.slice(40)
+    )
+    assert.isNull(third.nextCursor)
+  })
 })

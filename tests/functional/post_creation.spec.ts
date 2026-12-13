@@ -1,11 +1,14 @@
 import { test } from '@japa/runner'
 import db from '@adonisjs/lucid/services/db'
 import server from '@adonisjs/core/services/server'
-import { readFile, unlink } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rm, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import uploads from '#config/uploads'
 import User from '#models/user'
 import Post from '#models/post'
+import app from '@adonisjs/core/services/app'
+import { loginTestUser } from '#tests/support/http_session'
+import { tinyPng } from '#tests/support/image_fixture'
 
 test.group('Post creation', (group) => {
   group.each.setup(async () => {
@@ -47,10 +50,7 @@ test.group('Post creation', (group) => {
       ),
       ...session,
     ].join('; ')
-    const png = Buffer.from(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aXcAAAAASUVORK5CYII=',
-      'base64'
-    )
+    const png = tinyPng
     const form = new FormData()
     form.append('image', new Blob([png], { type: 'image/png' }), 'photo.png')
     form.append('caption', 'Hello')
@@ -103,6 +103,38 @@ test.group('Post creation', (group) => {
       await unlink(join(uploads.path, allPosts[0].imageUrl.replace('/uploads/', '')))
     } finally {
       await unlink(file)
+    }
+  })
+
+  test('removes the uploaded image when saving the post fails', async ({ assert }) => {
+    const user = await User.create({
+      username: 'failed_post_author',
+      email: 'failed-post-author@example.com',
+      password: 'password123',
+    })
+    const session = await loginTestUser(user.email, 'password123')
+    const originalPath = uploads.path
+    const testPath = await mkdtemp(app.makePath('test-post-uploads-'))
+    uploads.path = testPath
+    try {
+      await db.rawQuery(`CREATE TRIGGER block_post_insert BEFORE INSERT ON posts
+        BEGIN SELECT RAISE(ABORT, 'test blocked post insert'); END`)
+      const form = new FormData()
+      form.append('image', new Blob([tinyPng], { type: 'image/png' }), 'photo.png')
+      const response = await fetch(`${session.baseUrl}/posts`, {
+        method: 'POST',
+        headers: session.headers,
+        body: form,
+        redirect: 'manual',
+      })
+
+      assert.equal(response.status, 500)
+      assert.include(await response.text(), 'test blocked post insert')
+      assert.lengthOf(await user.related('posts').query(), 0)
+      assert.deepEqual(await readdir(testPath), [])
+    } finally {
+      uploads.path = originalPath
+      await rm(testPath, { recursive: true, force: true })
     }
   })
 })

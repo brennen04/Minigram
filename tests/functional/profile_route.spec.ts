@@ -5,6 +5,7 @@ import User from '#models/user'
 import uploads from '#config/uploads'
 import { access, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
+import { loginTestUser } from '#tests/support/http_session'
 
 test.group('Read-only profile', (group) => {
   group.each.setup(async () => {
@@ -172,19 +173,83 @@ test.group('Read-only profile', (group) => {
         body: fake,
       })
       assert.equal(invalid.status, 422)
-      const remove = await fetch(`${base}/settings/profile/avatar`, {
-        method: 'DELETE',
+      const afterInvalid = await User.findOrFail(viewer.id)
+      assert.equal(afterInvalid.avatarUrl, withAvatar.avatarUrl)
+      await access(file)
+
+      const replacement = new FormData()
+      replacement.append('image', new Blob([png], { type: 'image/png' }), 'replacement.png')
+      const replaced = await fetch(`${base}/settings/profile/avatar`, {
+        method: 'POST',
         redirect: 'manual',
         headers: avatarHeaders,
+        body: replacement,
       })
-      assert.equal(remove.status, 302)
-      const withoutAvatar = await User.findOrFail(viewer.id)
-      assert.isNull(withoutAvatar.avatarUrl)
-      await assert.rejects(() => access(file))
+      assert.equal(replaced.status, 302)
+      const withReplacement = await User.findOrFail(viewer.id)
+      assert.match(withReplacement.avatarUrl!, /^\/uploads\/[0-9a-f-]+\.png$/)
+      assert.notEqual(withReplacement.avatarUrl, withAvatar.avatarUrl)
+      const replacementFile = join(
+        uploads.path,
+        withReplacement.avatarUrl!.slice('/uploads/'.length)
+      )
+      try {
+        await access(replacementFile)
+        await assert.rejects(() => access(file))
+        const remove = await fetch(`${base}/settings/profile/avatar`, {
+          method: 'DELETE',
+          redirect: 'manual',
+          headers: avatarHeaders,
+        })
+        assert.equal(remove.status, 302)
+        const withoutAvatar = await User.findOrFail(viewer.id)
+        assert.isNull(withoutAvatar.avatarUrl)
+        await assert.rejects(() => access(replacementFile))
+      } finally {
+        await unlink(replacementFile).catch((error: NodeJS.ErrnoException) => {
+          if (error.code !== 'ENOENT') throw error
+        })
+      }
     } finally {
       await unlink(file).catch((error: NodeJS.ErrnoException) => {
         if (error.code !== 'ENOENT') throw error
       })
+    }
+  })
+
+  test('accepts the profile text limits and preserves both fields on rejected updates', async ({
+    assert,
+  }) => {
+    const user = await User.create({
+      username: 'profile_limits',
+      email: 'profile-limits@example.com',
+      password: 'password123',
+    })
+    const session = await loginTestUser(user.email, 'password123')
+    const update = (fullName: string, bio: string) =>
+      fetch(`${session.baseUrl}/settings/profile`, {
+        method: 'PATCH',
+        headers: { ...session.headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fullName, bio }),
+        redirect: 'manual',
+      })
+    const validName = 'N'.repeat(100)
+    const validBio = 'B'.repeat(64)
+    const saved = await update(validName, validBio)
+    assert.equal(saved.status, 302)
+    await user.refresh()
+    assert.equal(user.fullName, validName)
+    assert.equal(user.bio, validBio)
+
+    for (const [name, bio] of [
+      [`${validName}N`, 'New bio'],
+      ['New name', `${validBio}B`],
+    ]) {
+      const rejected = await update(name, bio)
+      assert.equal(rejected.status, 422)
+      await user.refresh()
+      assert.equal(user.fullName, validName)
+      assert.equal(user.bio, validBio)
     }
   })
 })
