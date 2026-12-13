@@ -62,6 +62,12 @@ router
       .get('users/:username', [() => import('#controllers/profiles_controller'), 'show'])
       .as('users.show')
     router
+      .get('users/:username/posts/:id', [
+        () => import('#controllers/profile_feed_controller'),
+        'show',
+      ])
+      .as('users.posts.show')
+    router
       .post('users/:id/follow', [() => import('#controllers/follows_controller'), 'store'])
       .as('follows.store')
     router

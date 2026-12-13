@@ -72,6 +72,12 @@ const routes = {
     tokens: [{"old":"/users/:username","type":0,"val":"users","end":""},{"old":"/users/:username","type":1,"val":"username","end":""}],
     types: placeholder as Registry['users.show']['types'],
   },
+  'users.posts.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/users/:username/posts/:id',
+    tokens: [{"old":"/users/:username/posts/:id","type":0,"val":"users","end":""},{"old":"/users/:username/posts/:id","type":1,"val":"username","end":""},{"old":"/users/:username/posts/:id","type":0,"val":"posts","end":""},{"old":"/users/:username/posts/:id","type":1,"val":"id","end":""}],
+    types: placeholder as Registry['users.posts.show']['types'],
+  },
   'follows.store': {
     methods: ["POST"],
     pattern: '/users/:id/follow',

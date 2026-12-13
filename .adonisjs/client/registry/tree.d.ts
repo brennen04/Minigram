@@ -27,6 +27,9 @@ export interface ApiDefinition {
   }
   users: {
     show: typeof routes['users.show']
+    posts: {
+      show: typeof routes['users.posts.show']
+    }
   }
   follows: {
     store: typeof routes['follows.store']

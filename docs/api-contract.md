@@ -11,6 +11,7 @@ Use named routes so Inertia `Link`, `Form`, and router helpers can navigate and 
 ```http
 GET /                       home
 GET /feed                   feed.index (authenticated)
+GET /users/:username/posts/:id  users.posts.show (authenticated)
 GET /signup                 new_account.create
 GET /login                  auth.login.create
 GET /users/:username        users.show
@@ -19,6 +20,8 @@ GET /users/:username        users.show
 Page controllers call `inertia.render(page, props)`. The initial request returns the HTML shell and page data; subsequent Inertia visits return an Inertia page response and update the React view without a full reload.
 
 `GET /feed` accepts optional `cursorTime` and `cursorId` together; malformed or incomplete cursors return HTTP 400. The route renders the feed page with posts and `nextCursor`; the client requests additional batches with Inertia when scrolling near the bottom. Browser verification remains pending.
+
+`GET /users/:username/posts/:id` opens an authenticated profile feed at the selected post. The post must belong to the profile. Partial Inertia requests accept `direction` (`newer` or `older`), `cursorTime`, and `cursorId` together; invalid cursors return 400. Likes, comments, and deletion on this page remain to be connected.
 
 `GET /feed?commentsPost=<post id>` also supplies `selectedComments` for the requested post, oldest first. Invalid IDs return 400 and missing posts return 404. Each comment includes its text, author username, timestamp and whether the session user can delete it. The interface requests this prop when comments are opened.
 

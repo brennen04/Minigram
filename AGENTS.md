@@ -54,6 +54,8 @@ Read the document relevant to the work before making a change:
 
 Before starting a new implementation step, ask the developer about relevant requirements and preferences, and explain the proposed architecture, reasons, alternatives, and tradeoffs. Wait for their answers before coding.
 
+Always explain relevant concepts in plain language without assuming the developer already knows them. Use a concrete example to show how the existing code works, what needs to change, and why. Explain any limitations or missing pieces before implementing a partial step.
+
 Do not complete an entire milestone in one pass. For each milestone:
 
 1. Explain the relevant web-development concept before coding.

@@ -17,6 +17,9 @@ Record significant architecture decisions concisely as work proceeds. The archit
 
 ## Post images and deployment
 
+- **Profile feed:** An authenticated profile feed opens at the selected post, with two cursor queries scoped to its owner. Each side loads up to 20 posts in creation-time and ID order, with cursors for additional pages. This bounds each query and handles tied timestamps. It is not a fixed snapshot when posts change. Interaction controls remain a future step.
+- **Shared post presentation:** The global feed renders an extracted post card with callbacks for likes, comments, and deletion. Adapting those controls to the current feed and connecting the profile feed remain planned. Decide and test each action's return and refresh behavior as it is implemented. This reduces duplicated UI while keeping authentication and authorization on the server.
+
 - **Post record deletion:** A database transaction explicitly deletes a post's likes and comments before its post row. This keeps the related changes atomic without changing existing foreign keys; every post deletion must use this operation. Authorization and image cleanup remain separate steps, and filesystem operations cannot participate in the database transaction.
 - **Post image cleanup:** A separate operation accepts only local UUID image paths, removes the file, and treats an already-missing file as success. Other errors are propagated so the future deletion flow can log them. The agreed flow deletes records first; a crash or file error can leave an unused image requiring investigation.
 - **Post deletion action:** An authenticated delete action checks ownership before deleting the post and related records, then attempts image cleanup. It logs the image path and error if cleanup fails and redirects to the feed; database deletion cannot be rolled back after file cleanup fails. A server crash between these operations can leave an unlogged orphan.

@@ -12,6 +12,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { router, useForm } from '@inertiajs/react'
+import { Link } from '@adonisjs/inertia/react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 
@@ -296,15 +297,21 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {profile.posts.map((post) => (
             <Card key={post.id} className="overflow-hidden py-0">
-              <CardContent className="p-0">
-                <img
-                  src={post.imageUrl}
-                  alt={`Photo shared by ${profile.username}`}
-                  loading="lazy"
-                  className="aspect-square w-full object-cover"
-                />
-                {post.caption && <p className="p-3 text-sm break-words">{post.caption}</p>}
-              </CardContent>
+              <Link
+                route="users.posts.show"
+                routeParams={{ username: profile.username, id: post.id }}
+                aria-label={`View post by ${profile.username}`}
+              >
+                <CardContent className="p-0">
+                  <img
+                    src={post.imageUrl}
+                    alt={`Photo shared by ${profile.username}`}
+                    loading="lazy"
+                    className="aspect-square w-full object-cover"
+                  />
+                  {post.caption && <p className="p-3 text-sm break-words">{post.caption}</p>}
+                </CardContent>
+              </Link>
             </Card>
           ))}
         </div>

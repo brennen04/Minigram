@@ -15,6 +15,7 @@ export type ScannedRoutes = {
     'profile.avatar.store': { paramsTuple?: []; params?: {} }
     'profile.avatar.destroy': { paramsTuple?: []; params?: {} }
     'users.show': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
+    'users.posts.show': { paramsTuple: [ParamValue,ParamValue]; params: {'username': ParamValue,'id': ParamValue} }
     'follows.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'follows.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'session.destroy': { paramsTuple?: []; params?: {} }
@@ -32,6 +33,7 @@ export type ScannedRoutes = {
     'session.create': { paramsTuple?: []; params?: {} }
     'feed.index': { paramsTuple?: []; params?: {} }
     'users.show': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
+    'users.posts.show': { paramsTuple: [ParamValue,ParamValue]; params: {'username': ParamValue,'id': ParamValue} }
   }
   HEAD: {
     'home': { paramsTuple?: []; params?: {} }
@@ -40,6 +42,7 @@ export type ScannedRoutes = {
     'session.create': { paramsTuple?: []; params?: {} }
     'feed.index': { paramsTuple?: []; params?: {} }
     'users.show': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
+    'users.posts.show': { paramsTuple: [ParamValue,ParamValue]; params: {'username': ParamValue,'id': ParamValue} }
   }
   POST: {
     'new_account.store': { paramsTuple?: []; params?: {} }

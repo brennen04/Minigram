@@ -139,6 +139,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/profiles_controller').default['show']>>>
     }
   }
+  'users.posts.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/users/:username/posts/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { username: ParamValue; id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/profile_feed_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/profile_feed_controller').default['show']>>>
+    }
+  }
   'follows.store': {
     methods: ["POST"]
     pattern: '/users/:id/follow'

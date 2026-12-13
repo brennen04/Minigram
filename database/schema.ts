@@ -64,7 +64,17 @@ export class PostSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['avatarUrl', 'bio', 'createdAt', 'email', 'fullName', 'id', 'password', 'updatedAt', 'username'] as const
+  static $columns = [
+    'avatarUrl',
+    'bio',
+    'createdAt',
+    'email',
+    'fullName',
+    'id',
+    'password',
+    'updatedAt',
+    'username',
+  ] as const
   $columns = UserSchema.$columns
   @column()
   declare avatarUrl: string | null

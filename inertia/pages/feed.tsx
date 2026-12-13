@@ -1,25 +1,10 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { router } from '@inertiajs/react'
-import { Link } from '@adonisjs/inertia/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import CreatePostDialog from '@/features/posts/create_post_dialog'
-import LikeButton from '@/features/posts/like_button'
-import { MessageCircle } from 'lucide-react'
+import PostCard, { type FeedPost } from '@/features/posts/post_card'
 import CommentsView from '@/features/posts/comments_view'
-import PostActions from '@/features/posts/post_actions'
-
-type FeedPost = {
-  id: number
-  imageUrl: string
-  caption: string | null
-  author: { username: string; avatarUrl: string | null }
-  likesCount: number
-  commentsCount: number
-  isLikedByCurrentUser: boolean
-  canDelete: boolean
-}
 type FeedData = { posts: FeedPost[]; nextCursor: { createdAt: string; id: number } | null }
 
 export type SelectedComments = {
@@ -186,78 +171,27 @@ export default function Feed({
         <div className="space-y-6">
           {posts.map((post) => (
             <div key={post.id}>
-              <Card className="min-w-0 gap-0 py-0">
-                <CardHeader className="flex flex-row items-center gap-3 py-4">
-                  <Link
-                    route="users.show"
-                    routeParams={{ username: post.author.username }}
-                    aria-label={`View ${post.author.username}'s profile`}
-                  >
-                    <Avatar aria-hidden="true">
-                      {post.author.avatarUrl && <AvatarImage src={post.author.avatarUrl} alt="" />}
-                      <AvatarFallback>
-                        {post.author.username.slice(0, 2).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                  </Link>
-                  <Link
-                    route="users.show"
-                    routeParams={{ username: post.author.username }}
-                    className="font-semibold hover:underline"
-                  >
-                    @{post.author.username}
-                  </Link>
-                  {post.canDelete && (
-                    <div className="ml-auto">
-                      <PostActions
-                        postId={post.id}
-                        onDeleted={() => {
-                          deletedIds.current.add(post.id)
-                          setPosts((current) => current.filter((item) => item.id !== post.id))
-                        }}
-                      />
-                    </div>
-                  )}
-                </CardHeader>
-                <CardContent className="pb-4">
-                  <img
-                    src={post.imageUrl}
-                    alt={`Photo shared by ${post.author.username}`}
-                    loading="lazy"
-                    className="h-auto w-full rounded-lg object-contain"
-                  />
-                  <div className="flex items-center gap-4">
-                    <LikeButton
-                      post={post}
-                      onChange={(updated) =>
-                        setPosts((current) =>
-                          current.map((item) =>
-                            item.id === updated.id
-                              ? {
-                                  ...item,
-                                  likesCount: updated.likesCount,
-                                  isLikedByCurrentUser: updated.isLikedByCurrentUser,
-                                }
-                              : item
-                          )
-                        )
-                      }
-                    />
-                    <Button
-                      variant="ghost"
-                      className="mt-3 gap-2 text-sm font-normal"
-                      onClick={() => openComments(post.id)}
-                      aria-label={`View ${post.commentsCount} comments`}
-                    >
-                      <MessageCircle aria-hidden="true" className="size-4" />
-                      {post.commentsCount} {post.commentsCount === 1 ? 'comment' : 'comments'}
-                    </Button>
-                  </div>
-                  {post.caption && (
-                    <p className="pt-4 whitespace-pre-wrap break-words">{post.caption}</p>
-                  )}
-                </CardContent>
-              </Card>
+              <PostCard
+                post={post}
+                onDeleted={() => {
+                  deletedIds.current.add(post.id)
+                  setPosts((current) => current.filter((item) => item.id !== post.id))
+                }}
+                onOpenComments={() => openComments(post.id)}
+                onLikeChange={(updated) =>
+                  setPosts((current) =>
+                    current.map((item) =>
+                      item.id === updated.id
+                        ? {
+                            ...item,
+                            likesCount: updated.likesCount,
+                            isLikedByCurrentUser: updated.isLikedByCurrentUser,
+                          }
+                        : item
+                    )
+                  )
+                }
+              />
               {selectedPost === post.id && (
                 <CommentsView
                   postId={post.id}
