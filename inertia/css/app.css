@@ -146,9 +146,26 @@ header nav a {
   font-weight: 500;
   color: var(--gray-8);
 }
+header nav a.header-feed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--gray-5);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
 header nav a:hover,
 header nav a.current {
   color: var(--gray-12);
+}
+
+@media (max-width: 639px) {
+  header {
+    padding-inline: 12px;
+  }
+  header nav {
+    gap: 8px;
+  }
 }
 
 /* Main */
@@ -214,6 +231,12 @@ main {
   min-height: calc(100vh - 65px);
   background: #fff;
   border: 1px solid var(--gray-3);
+}
+
+@media (max-width: 639px) {
+  main {
+    margin-inline: 8px;
+  }
 }
 
 .hero {
@@ -323,6 +346,9 @@ header button {
   border: none;
   padding: 10px;
   font-weight: 500;
+}
+header button {
+  border-radius: 8px;
 }
 .form-container button:hover,
 header button:hover {

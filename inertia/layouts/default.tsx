@@ -33,7 +33,9 @@ export default function Layout({ children }: { children: ReactElement<Data.Share
             <nav>
               {children.props.user ? (
                 <>
-                  <Link route="feed.index">Feed</Link>
+                  <Link route="feed.index" className="header-feed">
+                    Feed
+                  </Link>
                   <Link
                     route="users.show"
                     routeParams={{ username: children.props.user.username }}

@@ -61,7 +61,7 @@ export default function LikeButton({
   }
 
   return (
-    <div className="flex items-center gap-2 pt-3">
+    <div className="flex items-center gap-2 pt-3 whitespace-nowrap">
       <Button
         type="button"
         variant="ghost"

@@ -65,7 +65,7 @@ export default function PostCard({
           loading="lazy"
           className="h-auto w-full rounded-lg object-contain"
         />
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <LikeButton post={post} onChange={onLikeChange} returnTo={returnTo} />
           {onOpenComments && (
             <Button
