@@ -1,18 +1,19 @@
 # MiniGram
 
-**A full-stack photo-sharing application built to explore the fundamentals behind a social platform.**
+**A full-stack photo-sharing application built with AdonisJS, React, and Inertia.js.**
 
-![Status: In progress](https://img.shields.io/badge/status-in%20progress-8b5cf6)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-149eca?logo=react&logoColor=white)
 ![AdonisJS](https://img.shields.io/badge/AdonisJS-5a45ff?logo=adonisjs&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003b57?logo=sqlite&logoColor=white)
 
-> **Work in progress:** MiniGram is a learning and portfolio project under active development. Core photo-sharing, profile, and following flows are implemented. Verification, quality improvements, and deployment remain.
+MiniGram is a deployed portfolio project that brings together account management, image uploads, social interactions, and a responsive interface in a single application.
+
+**[Try the live app](https://shorturl.at/qZIUX)**
 
 ## Overview
 
-MiniGram is a lightweight Instagram-inspired application where users can share photos and interact with a community feed. The project focuses on practical full-stack development: authentication, image handling, relational data, authorization, validation, and testing.
+Users can share photos, discover posts in a global feed, and connect through profiles, likes, comments, and follows. The project demonstrates full-stack development from database design and server-side authorization to interactive React interfaces and deployment.
 
 ## Features
 
@@ -20,32 +21,32 @@ MiniGram is a lightweight Instagram-inspired application where users can share p
 - **Photo posts:** Upload one image with an optional caption and delete your own posts.
 - **Feed:** Browse a reverse-chronological feed with cursor-based pagination and infinite scrolling.
 - **Interactions:** Like and unlike posts, add comments, and delete your own comments.
-- **Profiles:** View a user's profile and posts, and edit your own name, bio, and avatar.
-- **Following:** Follow and unfollow users and see follower and following counts on profiles.
+- **Profiles:** View a user's profile and scroll through their posts, and edit your own name, bio, and avatar.
+- **Following:** Follow and unfollow users, see counts, and browse paginated follower and following lists on profiles.
 - **Server-side safeguards:** Validate input and enforce ownership for protected actions.
 
-### In progress and planned
+## Tech stack
 
-- Verify profile editing and the full follow and unfollow flow with two accounts.
-- Improve accessibility, responsive behavior, and end-to-end verification.
-- Deploy the application with persistent storage and document backup and recovery.
-
-See [project status](docs/current-state.md) and [product scope](docs/product-scope.md) for a more detailed view of progress and milestones.
-
-## Technology
-
-| Area              | Technologies                                           |
-| ----------------- | ------------------------------------------------------ |
-| Frontend          | React, TypeScript, Inertia.js, Tailwind CSS, shadcn/ui |
-| Backend           | AdonisJS, TypeScript, Lucid ORM, VineJS validation     |
-| Data and storage  | SQLite and local filesystem image storage              |
-| Tooling and tests | Vite, Japa, ESLint, Prettier                           |
+| Area              | Technologies                                                    |
+| ----------------- | --------------------------------------------------------------- |
+| Frontend          | React, TypeScript, Inertia.js, Tailwind CSS, shadcn/ui          |
+| Backend           | AdonisJS, TypeScript, Lucid ORM, VineJS, session authentication |
+| Data and storage  | SQLite and filesystem image storage                             |
+| Tooling and tests | Vite, Japa, Playwright, ESLint, Prettier                        |
 
 ## Architecture
 
 MiniGram is a single AdonisJS application with a React frontend connected through Inertia.js. AdonisJS owns routing, sessions, validation, authorization, and database access; React renders pages and manages interaction. SQLite stores application records, while image files are kept separately on disk.
 
-The feed uses a timestamp-and-ID cursor to load posts in batches. Database constraints prevent duplicate likes, and the server checks ownership when users delete posts or comments. For implementation details and tradeoffs, see the [architecture](docs/architecture.md) and [architecture decisions](docs/architecture-decisions.md).
+Key engineering choices include:
+
+- **Server-owned routing:** AdonisJS handles page requests and actions, while Inertia delivers server data to React without a separate public REST API.
+- **Cursor-based feeds:** Posts are loaded in batches using creation time and ID, including a profile-specific feed that can scroll in both directions.
+- **Relational integrity and authorization:** Database constraints prevent duplicate likes and follows. The server checks ownership before deleting posts or comments and prevents self-following.
+- **Image handling:** Uploads are validated and stored outside SQLite. The application attempts to clean up files after failed saves or deletions.
+- **Automated coverage:** Japa functional tests and Playwright browser tests cover core flows and selected failure cases.
+
+For implementation details and tradeoffs, see the [architecture](docs/architecture.md) and [architecture decisions](docs/architecture-decisions.md).
 
 ## Run locally
 
@@ -82,13 +83,13 @@ npm run dev
 
 Open [http://localhost:3333](http://localhost:3333). The default local SQLite database and uploaded images are stored under `tmp/`. Optional `DB_SQLITE_PATH` and `UPLOADS_PATH` settings are documented in `.env.example`; they do not by themselves provide production persistence or backups.
 
-## Checks
-
-### Railway deployment preparation
+## Deployment
 
 For a Railpack service, set the build command to `npm run build` and the start command to `npm run start:railway` in Railway's service settings. The start command runs database migrations from the compiled build before starting the server. Railway mounts volumes at startup, so do not move these SQLite migrations to a pre-deploy command.
 
-Mount a persistent volume at `/data` and set `DB_SQLITE_PATH=/data/minigram.sqlite3` and `UPLOADS_PATH=/data/uploads`. Configure `NODE_ENV=production`, `HOST=0.0.0.0`, `LOG_LEVEL=info`, `SESSION_DRIVER=cookie`, a newly generated secret `APP_KEY`, and `APP_URL` with the deployed HTTPS URL. Railway supplies `PORT`. Never commit the secret. Use one instance and verify backups, restart and redeployment persistence before relying on the deployment. These Railway settings have not yet been verified on a live deployment.
+For a Railway deployment using a persistent volume mounted at `/data`, set `DB_SQLITE_PATH=/data/minigram.sqlite3` and `UPLOADS_PATH=/data/uploads`. Configure `NODE_ENV=production`, `HOST=0.0.0.0`, `LOG_LEVEL=info`, `SESSION_DRIVER=cookie`, a newly generated secret `APP_KEY`, and `APP_URL` with the deployed HTTPS URL. Railway supplies `PORT`. Use one instance and verify backups and persistence across restarts and redeployments for your deployment.
+
+## Checks
 
 ```bash
 npm test functional # Run the functional suite

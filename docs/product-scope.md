@@ -50,6 +50,7 @@
 - Follow user
 - Unfollow user
 - Show follower/following counts
+- View follower and following lists on authenticated profile pages
 - Prevent self-follow
 - Prevent duplicate follows
 
@@ -107,6 +108,7 @@ Do not implement the following unless the project scope is explicitly expanded:
 
 - Create follows table and model
 - Implement follow/unfollow actions, counts, and Inertia integration
+- Display paginated follower and following lists with links to profiles
 
 ### M8 - Quality
 
