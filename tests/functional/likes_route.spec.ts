@@ -2,6 +2,7 @@ import { test } from '@japa/runner'
 import db from '@adonisjs/lucid/services/db'
 import server from '@adonisjs/core/services/server'
 import User from '#models/user'
+import { loginTestUser } from '#tests/support/http_session'
 
 test.group('Like actions', (group) => {
   group.each.setup(async () => {
@@ -90,5 +91,42 @@ test.group('Like actions', (group) => {
     )
     assert.equal(await action('POST', 999999), 404)
     assert.equal(await action('DELETE', 999999), 404)
+  })
+
+  test('returns to an allowed profile feed and falls back for untrusted destinations', async ({
+    assert,
+  }) => {
+    const owner = await User.create({
+      username: 'return_owner',
+      email: 'return-owner@example.com',
+      password: 'password123',
+    })
+    const post = await owner.related('posts').create({ imageUrl: '/uploads/test.jpg' })
+    const session = await loginTestUser(owner.email, 'password123')
+    const target = `/users/${owner.username}/posts/${post.id}`
+    const action = (method: string, returnTo: unknown) =>
+      fetch(`${session.baseUrl}/posts/${post.id}/likes`, {
+        method,
+        redirect: 'manual',
+        headers: { ...session.headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ returnTo }),
+      })
+    for (const method of ['POST', 'DELETE']) {
+      const allowed = await action(method, target)
+      assert.equal(allowed.status, 302)
+      assert.equal(allowed.headers.get('location'), target)
+      for (const invalid of [
+        'https://example.com',
+        '//example.com',
+        '/feed?next=https://example.com',
+        '/users/return_owner/posts/1/../../login',
+        '/users/return_owner/posts/9007199254740992',
+        null,
+      ]) {
+        const result = await action(method, invalid)
+        assert.equal(result.status, 302)
+        assert.equal(result.headers.get('location'), '/feed')
+      }
+    }
   })
 })
