@@ -19,10 +19,19 @@ test.group('Feed on narrow screens', (group) => {
       password: 'password123',
     })
     await user.related('posts').create({ imageUrl: '/uploads/missing.jpg', caption: 'Mobile post' })
+    await user.related('posts').create({ imageUrl: '/minigram-logo.png', caption: 'x'.repeat(128) })
     const address = server.getNodeServer()?.address()
     if (!address || typeof address === 'string') throw new Error('Test server is not listening')
     await browserContext.loginAs(user)
     const page = await browserContext.newPage()
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.goto(`http://127.0.0.1:${address.port}/users/${user.username}`)
+    await page.locator('img[alt^="Photo shared"]').first().waitFor()
+    const widths = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      viewport: document.documentElement.clientWidth,
+    }))
+    assert.isAtMost(widths.scroll, widths.viewport)
     for (const width of [320, 340, 390]) {
       await page.setViewportSize({ width, height: 800 })
       await page.goto(`http://127.0.0.1:${address.port}/feed`)
