@@ -151,26 +151,26 @@ export default function Feed({
 
   return (
     <section className="mx-auto w-full max-w-xl px-4 py-8 sm:py-12" aria-labelledby="feed-title">
-      <div className="mb-8 flex items-start justify-between gap-4">
-        <div>
-          <h1 id="feed-title" className="mt-1 text-3xl font-semibold tracking-tight">
+      <div className="mb-8">
+        <div className="flex items-center justify-between gap-4">
+          <h1 id="feed-title" className="text-3xl font-semibold tracking-tight">
             Your feed
           </h1>
-          <p className="mt-2 text-sm text-muted-foreground">Moments shared by the community.</p>
+          <CreatePostDialog
+            onCreated={() => {
+              router.reload({
+                only: ['feed'],
+                onSuccess: (page) => {
+                  const fresh = page.props.feed as FeedData
+                  setPosts(fresh.posts)
+                  setCursor(fresh.nextCursor)
+                  setFailed(false)
+                },
+              })
+            }}
+          />
         </div>
-        <CreatePostDialog
-          onCreated={() => {
-            router.reload({
-              only: ['feed'],
-              onSuccess: (page) => {
-                const fresh = page.props.feed as FeedData
-                setPosts(fresh.posts)
-                setCursor(fresh.nextCursor)
-                setFailed(false)
-              },
-            })
-          }}
-        />
+        <p className="mt-2 text-sm text-muted-foreground">Moments shared by the community.</p>
       </div>
 
       {posts.length === 0 ? (
