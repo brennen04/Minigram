@@ -4,6 +4,8 @@
 
 **Status:** Core authentication, posts, feed, likes, comments, profiles, and following are implemented. Browser verification, quality work, deployment, and portfolio polish remain.
 
+The shared header uses the MiniGram logo beside the home link, and the browser tab references the same image as its icon. Verify both in the browser, including the icon's legibility at tab size.
+
 ## Milestone Progress
 
 | Milestone | Status | Evidence and remaining work |

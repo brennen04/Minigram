@@ -27,7 +27,8 @@ export default function Layout({ children }: { children: ReactElement<Data.Share
       <header className="landing-header">
         <div>
           <div>
-            <Link route="home">
+            <Link route="home" className="inline-flex items-center gap-2">
+              <img src="/minigram-logo.png" alt="" className="size-9 shrink-0" />
               <span className="brand">MiniGram</span>
             </Link>
           </div>
