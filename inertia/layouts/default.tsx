@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 export default function Layout({ children }: { children: ReactElement<Data.SharedProps> }) {
   const { url, flash, component } = usePage()
   const landing = component === 'home'
+  const login = component === 'auth/login'
   useEffect(() => {
     toast.dismiss()
   }, [url])
@@ -23,7 +24,7 @@ export default function Layout({ children }: { children: ReactElement<Data.Share
 
   return (
     <>
-      <header className={landing ? 'landing-header' : undefined}>
+      <header className={landing || login ? 'landing-header' : undefined}>
         <div>
           <div>
             <Link route="home">
@@ -60,7 +61,7 @@ export default function Layout({ children }: { children: ReactElement<Data.Share
                   <Link route="session.create">Login</Link>
                   <Link
                     route="new_account.create"
-                    className={landing ? 'landing-nav-signup' : undefined}
+                    className={landing || login ? 'landing-nav-signup' : undefined}
                   >
                     Sign up
                   </Link>
@@ -70,7 +71,9 @@ export default function Layout({ children }: { children: ReactElement<Data.Share
           </div>
         </div>
       </header>
-      <main className={landing ? 'landing-main' : undefined}>{children}</main>
+      <main className={landing ? 'landing-main' : login ? 'login-main' : undefined}>
+        {children}
+      </main>
       <Toaster position="top-center" />
     </>
   )
