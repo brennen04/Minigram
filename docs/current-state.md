@@ -41,6 +41,8 @@
 
 ## Suggested Next Step
 
+Follower and following counts open paginated lists with profile links on authenticated profile pages. Verify the dialog and navigation manually.
+
 Complete the profile feed's post interactions by sharing the post card and removing its controls' assumptions about the global feed. Work in the following individually reviewed steps:
 
 1. Extract the existing global-feed post card into a reusable component. Implemented on both feeds.

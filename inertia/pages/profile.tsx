@@ -15,6 +15,7 @@ import { router, useForm } from '@inertiajs/react'
 import { Link } from '@adonisjs/inertia/react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
+import FollowListDialog from '@/features/follows/follow_list_dialog'
 
 type Profile = {
   id: number
@@ -29,7 +30,15 @@ type Profile = {
   posts: { id: number; imageUrl: string; caption: string | null }[]
 }
 
-export default function ProfilePage({ profile }: { profile: Profile }) {
+export default function ProfilePage({
+  profile,
+}: {
+  profile: Profile
+  followList?: {
+    users: { id: number; username: string; avatarUrl: string | null }[]
+    nextCursor: number | null
+  } | null
+}) {
   const [editing, setEditing] = useState(false)
   const [requestError, setRequestError] = useState('')
   const [removePhoto, setRemovePhoto] = useState(false)
@@ -269,14 +278,11 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
                 </Button>
               )}
             </div>
-            <div className="mt-4 flex flex-wrap gap-x-5 text-sm">
-              <span>
-                <strong>{profile.followersCount}</strong> followers
-              </span>
-              <span>
-                <strong>{profile.followingCount}</strong> following
-              </span>
-            </div>
+            <FollowListDialog
+              username={profile.username}
+              followersCount={profile.followersCount}
+              followingCount={profile.followingCount}
+            />
             {followError && (
               <p role="alert" className="mt-2 text-sm text-destructive">
                 {followError}

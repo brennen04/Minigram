@@ -76,6 +76,8 @@ Follow actions require authentication and an existing target user. They use the 
 
 Profile props include follower and following counts and whether the viewer follows the profile owner. The follow control waits for the server response, shows a loading animation and displays a Sonner confirmation. Profile edits show a success toast; removing a profile photo and deleting a post use a red-accented toast.
 
+Authenticated profile visits may request `followList=followers` or `followList=following`, with an optional positive `afterId` cursor. The `followList` prop returns up to 20 public profiles and a next cursor. Invalid parameters return 400. The profile page loads these lists on demand in a dialog.
+
 Successful action routes normally redirect to an appropriate page or back to the current page. Validation errors and flash messages should be returned through the Inertia workflow rather than a custom JSON error envelope.
 
 ## Page-Prop Guidance

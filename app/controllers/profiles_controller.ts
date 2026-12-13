@@ -9,11 +9,23 @@ import { join } from 'node:path'
 import { errors } from '@vinejs/vine'
 import { deletePostImage } from '#services/delete_post_image'
 import db from '@adonisjs/lucid/services/db'
+import { getFollowList } from '#services/follow_list'
 
 export default class ProfilesController {
-  async show({ params, inertia, auth }: HttpContext) {
+  async show({ params, inertia, auth, request, response }: HttpContext) {
     const user = await User.findByOrFail('username', params.username)
     const viewer = auth.getUserOrFail()
+    const { followList, afterId } = request.qs()
+    if (followList !== undefined || afterId !== undefined) {
+      if (
+        (followList !== 'followers' && followList !== 'following') ||
+        (afterId !== undefined &&
+          (typeof afterId !== 'string' ||
+            !/^[1-9]\d{0,15}$/.test(afterId) ||
+            !Number.isSafeInteger(Number(afterId))))
+      )
+        return response.badRequest('Invalid follow list request')
+    }
     const [followers, following, relationship] = await Promise.all([
       db.from('follows').where('following_id', user.id).count('* as total').first(),
       db.from('follows').where('follower_id', user.id).count('* as total').first(),
@@ -25,6 +37,15 @@ export default class ProfilesController {
       .orderBy('created_at', 'desc')
       .orderBy('id', 'desc')
     return inertia.render('profile', {
+      followList:
+        followList === 'followers' || followList === 'following'
+          ? () =>
+              getFollowList(
+                user.id,
+                followList,
+                afterId === undefined ? undefined : Number(afterId)
+              )
+          : null,
       profile: {
         id: user.id,
         username: user.username,

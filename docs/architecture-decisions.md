@@ -4,6 +4,7 @@ Record significant architecture decisions concisely as work proceeds. The archit
 
 ## Application and data
 
+- **Follow lists:** Authenticated profile pages load followers or following on demand in a dialog. Queries return only IDs, usernames and avatar paths in batches of 20 ordered by user ID. An ID cursor avoids offset shifts when earlier relationships disappear; newly added relationships with lower IDs require reopening the list.
 - **Following counts:** Store each directed relationship in a follows table and calculate counts from its rows. A unique index prevents duplicate pairs and a reverse index supports follower lookups. This avoids synchronizing stored counters on every change. If measured read costs become significant, counts can later be stored and maintained transactionally using the relationship rows as the source for rebuilding them.
 - **Profile follow data:** Profile responses calculate follower and following totals and check the viewer's relationship using three indexed queries. This keeps each query understandable while adding database work to each profile request.
 - **Follow actions:** Authenticated actions derive the follower from the session, reject self-following, and use a unique constraint with conflict handling to make follow retries safe. Unfollow removes only the session user's relationship. Both redirect to the target profile.

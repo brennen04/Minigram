@@ -77,6 +77,15 @@ test.group('Read-only profile', (group) => {
     assert.equal(response.status, 200)
     const page = (await response.json()) as { component: string; props: { profile: unknown } }
     assert.equal(page.component, 'profile')
+    const invalidList = await fetch(`${base}/users/${owner.username}?followList=unknown`, {
+      headers,
+    })
+    assert.equal(invalidList.status, 400)
+    const invalidCursor = await fetch(
+      `${base}/users/${owner.username}?followList=followers&afterId=0`,
+      { headers }
+    )
+    assert.equal(invalidCursor.status, 400)
     assert.deepEqual(page.props.profile, {
       id: owner.id,
       username: owner.username,
