@@ -1,7 +1,8 @@
 import { Link } from '@adonisjs/inertia/react'
 import { router } from '@inertiajs/react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { ArrowLeft } from 'lucide-react'
+import { Button, buttonVariants } from '@/components/ui/button'
 import PostCard, { type FeedPost } from '@/features/posts/post_card'
 import CommentsView from '@/features/posts/comments_view'
 import type { SelectedComments } from '@/pages/feed'
@@ -164,8 +165,13 @@ export default function ProfileFeed({
 
   return (
     <section className="mx-auto w-full max-w-xl px-4 py-8">
-      <Link route="users.show" routeParams={{ username }} className="text-sm underline">
-        Back to @{username}&apos;s profile
+      <Link
+        route="users.show"
+        routeParams={{ username }}
+        className={buttonVariants({ variant: 'outline' })}
+      >
+        <ArrowLeft aria-hidden="true" />
+        Back to profile
       </Link>
       <h1 className="my-6 text-2xl font-semibold">@{username}&apos;s posts</h1>
       <div ref={top} aria-hidden="true" />

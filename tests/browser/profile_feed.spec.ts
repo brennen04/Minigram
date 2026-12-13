@@ -99,7 +99,7 @@ test.group('Profile feed navigation', (group) => {
     await page.getByText('Post 60', { exact: true }).waitFor()
     await page.getByText('Post 10', { exact: true }).scrollIntoViewIfNeeded()
     await page.getByText('Post 0', { exact: true }).waitFor()
-    await page.getByRole('link', { name: "Back to @profile_scroll's profile" }).click()
+    await page.getByRole('link', { name: 'Back to profile' }).click()
     await page.waitForURL(`**/users/${user.username}`)
   })
 
