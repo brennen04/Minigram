@@ -73,3 +73,5 @@ created_at
 ```
 
 Constraints: unique `(follower_id, following_id)`; application rule `follower_id != following_id`.
+
+The migration stores both user references and indexes the followed user for follower lookups. The unique pair also indexes lookups by follower. Counts will be calculated from the relationship rows; self-follow prevention belongs to the action layer.

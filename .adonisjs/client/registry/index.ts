@@ -72,6 +72,18 @@ const routes = {
     tokens: [{"old":"/users/:username","type":0,"val":"users","end":""},{"old":"/users/:username","type":1,"val":"username","end":""}],
     types: placeholder as Registry['users.show']['types'],
   },
+  'follows.store': {
+    methods: ["POST"],
+    pattern: '/users/:id/follow',
+    tokens: [{"old":"/users/:id/follow","type":0,"val":"users","end":""},{"old":"/users/:id/follow","type":1,"val":"id","end":""},{"old":"/users/:id/follow","type":0,"val":"follow","end":""}],
+    types: placeholder as Registry['follows.store']['types'],
+  },
+  'follows.destroy': {
+    methods: ["DELETE"],
+    pattern: '/users/:id/follow',
+    tokens: [{"old":"/users/:id/follow","type":0,"val":"users","end":""},{"old":"/users/:id/follow","type":1,"val":"id","end":""},{"old":"/users/:id/follow","type":0,"val":"follow","end":""}],
+    types: placeholder as Registry['follows.destroy']['types'],
+  },
   'session.destroy': {
     methods: ["POST"],
     pattern: '/logout',

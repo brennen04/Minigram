@@ -65,6 +65,8 @@ POST   /users/:id/follow    follows.store
 DELETE /users/:id/follow    follows.destroy
 ```
 
+Follow actions require authentication and an existing target user. They use the session user as follower, reject self-following, safely handle repeated requests, and redirect to the target profile.
+
 Successful action routes normally redirect to an appropriate page or back to the current page. Validation errors and flash messages should be returned through the Inertia workflow rather than a custom JSON error envelope.
 
 ## Page-Prop Guidance

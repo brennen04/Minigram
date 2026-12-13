@@ -24,6 +24,17 @@ export class CommentSchema extends BaseModel {
   declare userId: number
 }
 
+export class FollowSchema extends BaseModel {
+  static $columns = ['createdAt', 'followerId', 'followingId'] as const
+  $columns = FollowSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare followerId: number
+  @column()
+  declare followingId: number
+}
+
 export class LikeSchema extends BaseModel {
   static $columns = ['createdAt', 'postId', 'userId'] as const
   $columns = LikeSchema.$columns
@@ -53,17 +64,7 @@ export class PostSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = [
-    'avatarUrl',
-    'bio',
-    'createdAt',
-    'email',
-    'fullName',
-    'id',
-    'password',
-    'updatedAt',
-    'username',
-  ] as const
+  static $columns = ['avatarUrl', 'bio', 'createdAt', 'email', 'fullName', 'id', 'password', 'updatedAt', 'username'] as const
   $columns = UserSchema.$columns
   @column()
   declare avatarUrl: string | null

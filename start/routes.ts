@@ -61,6 +61,12 @@ router
     router
       .get('users/:username', [() => import('#controllers/profiles_controller'), 'show'])
       .as('users.show')
+    router
+      .post('users/:id/follow', [() => import('#controllers/follows_controller'), 'store'])
+      .as('follows.store')
+    router
+      .delete('users/:id/follow', [() => import('#controllers/follows_controller'), 'destroy'])
+      .as('follows.destroy')
     router.post('logout', [controllers.Session, 'destroy'])
     router.post('posts', [() => import('#controllers/posts_controller'), 'store']).as('posts.store')
     router

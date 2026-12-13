@@ -28,6 +28,10 @@ export interface ApiDefinition {
   users: {
     show: typeof routes['users.show']
   }
+  follows: {
+    store: typeof routes['follows.store']
+    destroy: typeof routes['follows.destroy']
+  }
   posts: {
     store: typeof routes['posts.store']
     destroy: typeof routes['posts.destroy']

@@ -6,6 +6,7 @@
 export const controllers = {
   Comments: () => import('#controllers/comments_controller'),
   Feed: () => import('#controllers/feed_controller'),
+  Follows: () => import('#controllers/follows_controller'),
   Likes: () => import('#controllers/likes_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
   Posts: () => import('#controllers/posts_controller'),
