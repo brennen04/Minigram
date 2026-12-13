@@ -84,6 +84,12 @@ Open [http://localhost:3333](http://localhost:3333). The default local SQLite da
 
 ## Checks
 
+### Railway deployment preparation
+
+For a Railpack service, set the build command to `npm run build` and the start command to `npm run start:railway` in Railway's service settings. The start command runs database migrations from the compiled build before starting the server. Railway mounts volumes at startup, so do not move these SQLite migrations to a pre-deploy command.
+
+Mount a persistent volume at `/data` and set `DB_SQLITE_PATH=/data/minigram.sqlite3` and `UPLOADS_PATH=/data/uploads`. Configure `NODE_ENV=production`, `HOST=0.0.0.0`, `LOG_LEVEL=info`, `SESSION_DRIVER=cookie`, a newly generated secret `APP_KEY`, and `APP_URL` with the deployed HTTPS URL. Railway supplies `PORT`. Never commit the secret. Use one instance and verify backups, restart and redeployment persistence before relying on the deployment. These Railway settings have not yet been verified on a live deployment.
+
 ```bash
 npm test functional # Run the functional suite
 npm run lint       # Check lint rules

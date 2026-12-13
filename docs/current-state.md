@@ -4,6 +4,10 @@
 
 **Status:** Core authentication, posts, feed, likes, comments, profiles, and following are implemented. Browser verification, quality work, deployment, and portfolio polish remain.
 
+Railway preparation (2026-12-13): The production build succeeded locally, and its compiled `build/ace.js migration:run --force` applied seven migrations to a separate temporary SQLite database. The compiled server reported that it started, but a separate local HTTP request could not connect in this environment, so the production response and Railway deployment remain unverified. Railway's observed start command ran from the source root and could not find `bin/server.js`; the compiled server is under `build/bin/server.js`. Persistent volume, startup configuration, and backup verification remain.
+
+The root `start:railway` script runs compiled migrations and starts the compiled server. Configure Railway's build command as `npm run build` and its start command as `npm run start:railway`; these settings and production dependencies still need verification on Railway.
+
 The shared header uses the MiniGram logo beside the home link, and the browser tab references the same image as its icon. Verify both in the browser, including the icon's legibility at tab size.
 
 ## Milestone Progress

@@ -18,6 +18,8 @@ Record significant architecture decisions concisely as work proceeds. The archit
 
 ## Post images and deployment
 
+- **Railway startup:** Build with `npm run build`, then run `npm run start:railway` from the project root. The startup script enters the compiled build, runs migrations, and starts the server only if migrations succeed. Railway volumes are unavailable during pre-deploy; migrations therefore run at service startup. Use one instance and a persistent volume for SQLite and uploads. Startup may take longer and a failed migration prevents the server starting; Railway deployment and recovery remain to be verified.
+
 - **Profile feed:** An authenticated profile feed opens at the selected post, with two cursor queries scoped to its owner. Each side loads up to 20 posts in creation-time and ID order, with cursors for additional pages. This bounds each query and handles tied timestamps. It is not a fixed snapshot when posts change. Interaction controls remain a future step.
 - **Shared post presentation:** The global feed renders an extracted post card with callbacks for likes, comments, and deletion. Adapting those controls to the current feed and connecting the profile feed remain planned. Decide and test each action's return and refresh behavior as it is implemented. This reduces duplicated UI while keeping authentication and authorization on the server.
 
