@@ -75,6 +75,8 @@ Before a substantial change:
 4. Add or update tests when behavior changes.
 5. Record architecture decisions and their reasons, tradeoffs, and unresolved deployment implications concisely in `docs/architecture-decisions.md`.
 
+After completing a meaningful feature, implementation step, or project change, update the relevant documentation in the same step. Keep project status and milestone progress, behavior and routes, setup instructions, and architecture or data-model decisions accurate where affected. Record verification and any remaining work without presenting unverified behavior as complete.
+
 When uncertain, prefer the simpler implementation. Ask only when the ambiguity would materially change architecture or product scope. Do not rewrite working areas solely for style.
 
 ## Git Workflow

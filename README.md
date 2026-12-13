@@ -8,7 +8,7 @@
 ![AdonisJS](https://img.shields.io/badge/AdonisJS-5a45ff?logo=adonisjs&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003b57?logo=sqlite&logoColor=white)
 
-> **Work in progress:** MiniGram is a learning and portfolio project under active development. Core photo-sharing flows are implemented; profiles, following, quality improvements, and deployment are still being developed.
+> **Work in progress:** MiniGram is a learning and portfolio project under active development. Core photo-sharing, profile, and following flows are implemented. Verification, quality improvements, and deployment remain.
 
 ## Overview
 
@@ -20,13 +20,13 @@ MiniGram is a lightweight Instagram-inspired application where users can share p
 - **Photo posts:** Upload one image with an optional caption and delete your own posts.
 - **Feed:** Browse a reverse-chronological feed with cursor-based pagination and infinite scrolling.
 - **Interactions:** Like and unlike posts, add comments, and delete your own comments.
-- **Profiles:** View a user's profile and posts, and edit your own name and bio. Avatar support is in progress.
+- **Profiles:** View a user's profile and posts, and edit your own name, bio, and avatar.
+- **Following:** Follow and unfollow users and see follower and following counts on profiles.
 - **Server-side safeguards:** Validate input and enforce ownership for protected actions.
 
 ### In progress and planned
 
-- Complete and verify profile avatar functionality.
-- Add following, unfollowing, and follower counts.
+- Verify profile editing and the full follow and unfollow flow with two accounts.
 - Improve accessibility, responsive behavior, and end-to-end verification.
 - Deploy the application with persistent storage and document backup and recovery.
 

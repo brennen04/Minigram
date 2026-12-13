@@ -20,7 +20,7 @@ Constraints: unique `email`; unique `username`. `full_name`, `bio`, and `avatar_
 
 ### Implementation order
 
-The initial users migration created `full_name`, `email`, and `password`; a subsequent migration added a required, unique `username`. Existing users receive `user_<id>` placeholders so their accounts remain usable. A profile migration adds nullable `bio` and `avatar_url`. The agreed bio limit is 64 characters; SQLite does not enforce the declared string length, so the future profile validator must enforce it.
+The initial users migration created `full_name`, `email`, and `password`; a subsequent migration added a required, unique `username`. Existing users receive `user_<id>` placeholders so their accounts remain usable. A profile migration adds nullable `bio` and `avatar_url`. The profile validator enforces the agreed bio limit of 64 characters because SQLite does not enforce the declared string length.
 
 ## `posts`
 
@@ -62,7 +62,7 @@ created_at
 
 Constraint: unique `(user_id, post_id)`.
 
-Implemented as a join table with required foreign keys to `users` and `posts`, a creation timestamp, a unique user/post pair, and an index on `post_id` for later post-like counts. The count can be computed from rows; no cached count is stored on `posts`. Authenticated like/unlike routes use the session user; counts and the feed UI remain to be implemented.
+Implemented as a join table with required foreign keys to `users` and `posts`, a creation timestamp, a unique user/post pair, and an index on `post_id`. Counts are computed from rows and displayed in the feed. Authenticated like/unlike routes use the session user.
 
 ## `follows`
 
@@ -74,4 +74,4 @@ created_at
 
 Constraints: unique `(follower_id, following_id)`; application rule `follower_id != following_id`.
 
-The migration stores both user references and indexes the followed user for follower lookups. The unique pair also indexes lookups by follower. Counts will be calculated from the relationship rows; self-follow prevention belongs to the action layer.
+The migration stores both user references and indexes the followed user for follower lookups. The unique pair also indexes lookups by follower. Profile counts are calculated from relationship rows. The follow action prevents self-following.

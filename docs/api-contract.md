@@ -13,16 +13,14 @@ GET /                       home
 GET /feed                   feed.index (authenticated)
 GET /signup                 new_account.create
 GET /login                  auth.login.create
-GET /posts/:id              posts.show
 GET /users/:username        users.show
-GET /settings/profile       profile.edit
 ```
 
 Page controllers call `inertia.render(page, props)`. The initial request returns the HTML shell and page data; subsequent Inertia visits return an Inertia page response and update the React view without a full reload.
 
 `GET /feed` accepts optional `cursorTime` and `cursorId` together; malformed or incomplete cursors return HTTP 400. The route renders the feed page with posts and `nextCursor`; the client requests additional batches with Inertia when scrolling near the bottom. Browser verification remains pending.
 
-`GET /feed?commentsPost=<post id>` also supplies `selectedComments` for the requested post, oldest first. Invalid IDs return 400 and missing posts return 404. Each comment includes its text, author username, timestamp and whether the session user can delete it. The interface will request this prop when comments are opened.
+`GET /feed?commentsPost=<post id>` also supplies `selectedComments` for the requested post, oldest first. Invalid IDs return 400 and missing posts return 404. Each comment includes its text, author username, timestamp and whether the session user can delete it. The interface requests this prop when comments are opened.
 
 ## Action Routes
 
@@ -61,11 +59,15 @@ DELETE /comments/:id        comments.destroy
 
 ```http
 PATCH  /settings/profile    profile.update
+POST   /settings/profile/avatar  profile.avatar.store
+DELETE /settings/profile/avatar  profile.avatar.destroy
 POST   /users/:id/follow    follows.store
 DELETE /users/:id/follow    follows.destroy
 ```
 
 Follow actions require authentication and an existing target user. They use the session user as follower, reject self-following, safely handle repeated requests, and redirect to the target profile.
+
+Profile props include follower and following counts and whether the viewer follows the profile owner. The follow control waits for the server response, shows a loading animation and displays a Sonner confirmation. Profile edits show a success toast; removing a profile photo and deleting a post use a red-accented toast.
 
 Successful action routes normally redirect to an appropriate page or back to the current page. Validation errors and flash messages should be returned through the Inertia workflow rather than a custom JSON error envelope.
 
@@ -82,7 +84,6 @@ Example feed post prop:
   "caption": "Hello",
   "createdAt": "2026-09-18T08:32:00Z",
   "author": {
-    "id": 8,
     "username": "brennen",
     "avatarUrl": "/uploads/avatar.jpg"
   },
@@ -128,8 +129,8 @@ The `/signup` form submits the username through Inertia; the server validates an
 
 ### Profile
 
-- Bio maximum length
-- Valid image avatar
+- Optional full name up to 100 characters and bio up to 64 characters.
+- Avatar must be JPEG, PNG, or WebP, up to 5 MB, with a valid image signature.
 
 Choose remaining numeric limits during implementation and document them. Use AdonisJS validators and surface validation messages through Inertia forms.
 
