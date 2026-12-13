@@ -54,7 +54,13 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gray-6) transparent;
   }
+}
+
+html {
+  scrollbar-gutter: stable;
 }
 
 html,
