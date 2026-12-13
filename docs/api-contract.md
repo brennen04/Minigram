@@ -21,7 +21,7 @@ Page controllers call `inertia.render(page, props)`. The initial request returns
 
 `GET /feed` accepts optional `cursorTime` and `cursorId` together; malformed or incomplete cursors return HTTP 400. The route renders the feed page with posts and `nextCursor`; the client requests additional batches with Inertia when scrolling near the bottom. Browser verification remains pending.
 
-`GET /users/:username/posts/:id` opens an authenticated profile feed at the selected post. The post must belong to the profile. Partial Inertia requests accept `direction` (`newer` or `older`), `cursorTime`, and `cursorId` together; invalid cursors return 400. Likes, comments, and deletion on this page remain to be connected.
+`GET /users/:username/posts/:id` opens an authenticated profile feed at the selected post. The post must belong to the profile. Partial Inertia requests accept `direction` (`newer` or `older`), `cursorTime`, and `cursorId` together; invalid cursors return 400. An optional `commentsPost` loads comments for a post belonging to that profile. The profile feed supports reading comments; creating and deleting them and deleting posts remain to be connected.
 
 `GET /feed?commentsPost=<post id>` also supplies `selectedComments` for the requested post, oldest first. Invalid IDs return 400 and missing posts return 404. Each comment includes its text, author username, timestamp and whether the session user can delete it. The interface requests this prop when comments are opened.
 
@@ -49,7 +49,7 @@ POST   /posts/:id/likes     likes.store
 DELETE /posts/:id/likes     likes.destroy
 ```
 
-Both actions require a logged-in user and an existing post. The server derives the user ID from the session; repeated likes or unlikes are safe and redirect to the feed. The unique user/post constraint prevents duplicate likes. Each feed post includes `likesCount` and `isLikedByCurrentUser`; the heart control sends the appropriate action and updates after success. Users may like their own posts. Browser verification is pending.
+Both actions require a logged-in user and an existing post. The server derives the user ID from the session; repeated likes or unlikes are safe. An optional `returnTo` field accepts a profile-feed path; other values default to `/feed`. The unique user/post constraint prevents duplicate likes. Each feed post includes `likesCount` and `isLikedByCurrentUser`. The shared heart control works in both feeds. If a post is outside the returned batch, its displayed count changes locally and can be temporarily stale under concurrent likes.
 
 ### Comments
 

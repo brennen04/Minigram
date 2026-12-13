@@ -24,11 +24,13 @@ export default function PostCard({
   onLikeChange,
   onOpenComments,
   onDeleted,
+  returnTo,
 }: {
   post: FeedPost
   onLikeChange: (updated: LikeState) => void
-  onOpenComments: () => void
-  onDeleted: () => void
+  onOpenComments?: () => void
+  onDeleted?: () => void
+  returnTo?: string
 }) {
   return (
     <Card className="min-w-0 gap-0 py-0">
@@ -50,7 +52,7 @@ export default function PostCard({
         >
           @{post.author.username}
         </Link>
-        {post.canDelete && (
+        {post.canDelete && onDeleted && (
           <div className="ml-auto">
             <PostActions postId={post.id} onDeleted={onDeleted} />
           </div>
@@ -64,16 +66,18 @@ export default function PostCard({
           className="h-auto w-full rounded-lg object-contain"
         />
         <div className="flex items-center gap-4">
-          <LikeButton post={post} onChange={onLikeChange} />
-          <Button
-            variant="ghost"
-            className="mt-3 gap-2 text-sm font-normal"
-            onClick={onOpenComments}
-            aria-label={`View ${post.commentsCount} comments`}
-          >
-            <MessageCircle aria-hidden="true" className="size-4" />
-            {post.commentsCount} {post.commentsCount === 1 ? 'comment' : 'comments'}
-          </Button>
+          <LikeButton post={post} onChange={onLikeChange} returnTo={returnTo} />
+          {onOpenComments && (
+            <Button
+              variant="ghost"
+              className="mt-3 gap-2 text-sm font-normal"
+              onClick={onOpenComments}
+              aria-label={`View ${post.commentsCount} comments`}
+            >
+              <MessageCircle aria-hidden="true" className="size-4" />
+              {post.commentsCount} {post.commentsCount === 1 ? 'comment' : 'comments'}
+            </Button>
+          )}
         </div>
         {post.caption && <p className="pt-4 whitespace-pre-wrap break-words">{post.caption}</p>}
       </CardContent>

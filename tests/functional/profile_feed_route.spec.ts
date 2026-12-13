@@ -46,5 +46,13 @@ test.group('Profile feed route', (group) => {
       headers: session.headers,
     })
     assert.equal(invalid.status, 400)
+    const invalidComments = await fetch(`${session.baseUrl}${path}?commentsPost=bad`, {
+      headers: session.headers,
+    })
+    assert.equal(invalidComments.status, 400)
+    const otherComments = await fetch(`${session.baseUrl}${path}?commentsPost=${other.id}`, {
+      headers: session.headers,
+    })
+    assert.equal(otherComments.status, 404)
   })
 })

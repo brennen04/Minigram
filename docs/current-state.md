@@ -26,7 +26,7 @@
 - Profile pages require authentication. Follower and following counts are calculated from indexed follow relationships. The global feed includes posts from all users.
 - The feed is global. Comments are loaded on demand; both comments and profile posts currently have no pagination.
 - Profile photo and text updates use separate requests. A photo update can succeed even if the text update subsequently fails.
-- Profile thumbnails open a profile-specific feed at the selected post, with newer and older posts loaded while scrolling. Likes, comments, and deletion controls for this page are still to be connected.
+- Profile thumbnails open a profile-specific feed at the selected post, with newer and older posts loaded while scrolling. Likes and reading comments work on both feeds. Creating and deleting comments and deleting posts on the profile feed remain to be connected.
 
 ## Verification on 2026-12-12
 
@@ -41,10 +41,10 @@
 Complete the profile feed's post interactions by sharing the post card and removing its controls' assumptions about the global feed. Work in the following individually reviewed steps:
 
 1. Extract the existing global-feed post card into a reusable component and verify that the global feed behaves as before. The component is extracted; profile-feed integration remains pending.
-2. Adapt likes to work from either feed, including the server response and updating the visible count. Test both contexts.
+2. Adapt likes to work from either feed, including the server response and updating the visible count. Implemented and checked in browser tests.
 3. Adapt comment loading, creation, and deletion for either feed. Test the current discussion and error handling in both contexts.
 4. Adapt own-post deletion for either feed, including what happens when the selected profile post is deleted.
-5. Connect the shared card and controls to the profile feed and verify navigation, scrolling, and interactions in the browser.
+5. Complete the shared card's profile-feed controls and verify the full flow in the browser.
 
 Agree on the request and redirect behavior before implementing each interaction. Preserve server-side authorization and avoid duplicating post UI. The profile feed currently displays a separate simplified card and does not yet provide these interactions.
 

@@ -18,6 +18,7 @@ export default function CommentsView({
   onRetry,
   postId,
   onChanged,
+  readOnly = false,
 }: {
   data: SelectedComments | null
   loading: boolean
@@ -26,6 +27,7 @@ export default function CommentsView({
   onRetry: () => void
   postId: number
   onChanged: (delta: number) => void
+  readOnly?: boolean
 }) {
   const form = useForm({ content: '' })
   const [deleting, setDeleting] = useState<number | null>(null)
@@ -130,7 +132,7 @@ export default function CommentsView({
                     @{comment.username}
                   </Link>
                   <p className="whitespace-pre-wrap break-words text-sm">{comment.content}</p>
-                  {comment.canDelete && (
+                  {!readOnly && comment.canDelete && (
                     <Button
                       type="button"
                       variant="ghost"
@@ -150,37 +152,39 @@ export default function CommentsView({
           <p className="text-sm text-muted-foreground">No comments yet.</p>
         )}
       </div>
-      <form onSubmit={submit} className="space-y-2 border-t p-4">
-        <label htmlFor="comment-content" className="sr-only">
-          Add a comment
-        </label>
-        <Textarea
-          id="comment-content"
-          placeholder="Add a comment…"
-          value={form.data.content}
-          maxLength={256}
-          disabled={busy}
-          aria-invalid={!!form.errors.content}
-          aria-describedby="comment-help comment-error"
-          onChange={(event) => {
-            form.setData('content', event.target.value)
-            form.clearErrors('content')
-          }}
-        />
-        <div className="flex items-center justify-between gap-2">
-          <span id="comment-help" className="text-xs text-muted-foreground">
-            {form.data.content.length}/256
-          </span>
-          <Button type="submit" disabled={busy || loading || error || !form.data.content.trim()}>
-            {form.processing ? 'Posting…' : 'Post'}
-          </Button>
-        </div>
-        {(form.errors.content || actionError) && (
-          <p id="comment-error" role="alert" className="text-sm text-destructive">
-            {form.errors.content || actionError}
-          </p>
-        )}
-      </form>
+      {!readOnly && (
+        <form onSubmit={submit} className="space-y-2 border-t p-4">
+          <label htmlFor="comment-content" className="sr-only">
+            Add a comment
+          </label>
+          <Textarea
+            id="comment-content"
+            placeholder="Add a comment…"
+            value={form.data.content}
+            maxLength={256}
+            disabled={busy}
+            aria-invalid={!!form.errors.content}
+            aria-describedby="comment-help comment-error"
+            onChange={(event) => {
+              form.setData('content', event.target.value)
+              form.clearErrors('content')
+            }}
+          />
+          <div className="flex items-center justify-between gap-2">
+            <span id="comment-help" className="text-xs text-muted-foreground">
+              {form.data.content.length}/256
+            </span>
+            <Button type="submit" disabled={busy || loading || error || !form.data.content.trim()}>
+              {form.processing ? 'Posting…' : 'Post'}
+            </Button>
+          </div>
+          {(form.errors.content || actionError) && (
+            <p id="comment-error" role="alert" className="text-sm text-destructive">
+              {form.errors.content || actionError}
+            </p>
+          )}
+        </form>
+      )}
     </>
   )
   return (

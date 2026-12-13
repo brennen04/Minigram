@@ -2,15 +2,12 @@ import { Link } from '@adonisjs/inertia/react'
 import { router } from '@inertiajs/react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import PostCard, { type FeedPost } from '@/features/posts/post_card'
+import CommentsView from '@/features/posts/comments_view'
+import type { SelectedComments } from '@/pages/feed'
 
 type Cursor = { createdAt: string; id: number }
-type Post = {
-  id: number
-  imageUrl: string
-  caption: string | null
-  author: { username: string }
-}
+type Post = FeedPost
 type Feed = { posts: Post[]; newerCursor: Cursor | null; olderCursor: Cursor | null }
 type Direction = 'newer' | 'older'
 
@@ -23,6 +20,7 @@ export default function ProfileFeed({
   selectedId: number
   feed: Feed
   page?: { posts: Post[]; nextCursor: Cursor | null } | null
+  selectedComments?: SelectedComments | null
 }) {
   const [posts, setPosts] = useState(feed.posts)
   const [cursors, setCursors] = useState({ newer: feed.newerCursor, older: feed.olderCursor })
@@ -33,6 +31,54 @@ export default function ProfileFeed({
   const bottom = useRef<HTMLDivElement>(null)
   const selected = useRef<HTMLDivElement>(null)
   const restore = useRef<{ element: HTMLElement; top: number } | null>(null)
+  const [selectedPost, setSelectedPost] = useState<number | null>(null)
+  const selectedCommentsRef = useRef<number | null>(null)
+  const [comments, setComments] = useState<SelectedComments | null>(null)
+  const [commentsLoading, setCommentsLoading] = useState(false)
+  const [commentsError, setCommentsError] = useState(false)
+
+  function openComments(id: number) {
+    selectedCommentsRef.current = id
+    setSelectedPost(id)
+    setComments(null)
+    setCommentsLoading(true)
+    setCommentsError(false)
+    router.get(
+      window.location.pathname,
+      { commentsPost: id },
+      {
+        only: ['selectedComments'],
+        preserveState: true,
+        preserveScroll: true,
+        preserveUrl: true,
+        async: true,
+        onSuccess: (page) => {
+          if (selectedCommentsRef.current !== id) return
+          const result = page.props.selectedComments as SelectedComments
+          setComments(result)
+          setPosts((current) =>
+            current.map((post) =>
+              post.id === id ? { ...post, commentsCount: result.comments.length } : post
+            )
+          )
+        },
+        onError: () => {
+          if (selectedCommentsRef.current === id) setCommentsError(true)
+        },
+        onHttpException: () => {
+          if (selectedCommentsRef.current === id) setCommentsError(true)
+          return false
+        },
+        onNetworkError: () => {
+          if (selectedCommentsRef.current === id) setCommentsError(true)
+          return false
+        },
+        onFinish: () => {
+          if (selectedCommentsRef.current === id) setCommentsLoading(false)
+        },
+      }
+    )
+  }
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => selected.current?.scrollIntoView({ block: 'start' }))
@@ -127,19 +173,31 @@ export default function ProfileFeed({
       <div className="space-y-6">
         {posts.map((post) => (
           <div key={post.id} data-profile-post ref={post.id === selectedId ? selected : undefined}>
-            <Card className="min-w-0 gap-0 py-0">
-              <CardHeader className="py-4 font-semibold">@{post.author.username}</CardHeader>
-              <CardContent className="pb-4">
-                <img
-                  src={post.imageUrl}
-                  alt={`Photo shared by ${username}`}
-                  className="h-auto w-full rounded-lg object-contain"
-                />
-                {post.caption && (
-                  <p className="pt-4 whitespace-pre-wrap break-words">{post.caption}</p>
-                )}
-              </CardContent>
-            </Card>
+            <PostCard
+              post={post}
+              onOpenComments={() => openComments(post.id)}
+              returnTo={`/users/${username}/posts/${selectedId}`}
+              onLikeChange={(updated) =>
+                setPosts((current) =>
+                  current.map((item) => (item.id === updated.id ? { ...item, ...updated } : item))
+                )
+              }
+            />
+            {selectedPost === post.id && (
+              <CommentsView
+                postId={post.id}
+                data={comments}
+                loading={commentsLoading}
+                error={commentsError}
+                onRetry={() => openComments(post.id)}
+                onClose={() => {
+                  selectedCommentsRef.current = null
+                  setSelectedPost(null)
+                }}
+                onChanged={() => {}}
+                readOnly
+              />
+            )}
           </div>
         ))}
       </div>

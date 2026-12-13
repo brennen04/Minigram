@@ -10,9 +10,11 @@ type LikeState = { id: number; likesCount: number; isLikedByCurrentUser: boolean
 export default function LikeButton({
   post,
   onChange,
+  returnTo,
 }: {
   post: LikeState
   onChange: (state: LikeState) => void
+  returnTo?: string
 }) {
   const [pending, setPending] = useState(false)
   const busy = useRef(false)
@@ -25,12 +27,13 @@ export default function LikeButton({
     const reportError = () => toast.error('Could not update your like. Please try again.')
     router.visit(urlFor(liked ? 'likes.destroy' : 'likes.store', { id: post.id }), {
       method: liked ? 'delete' : 'post',
+      data: returnTo ? { returnTo } : {},
       preserveScroll: true,
       preserveState: true,
       preserveUrl: true,
       async: true,
       onSuccess: (page) => {
-        if (page.component !== 'feed') return
+        if (page.component !== (returnTo ? 'profile_feed' : 'feed')) return
         const feed = page.props.feed as { posts: LikeState[] }
         const updated = feed.posts.find((item) => item.id === post.id)
         onChange(
