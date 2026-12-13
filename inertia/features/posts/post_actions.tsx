@@ -21,9 +21,11 @@ import {
 export default function PostActions({
   postId,
   onDeleted,
+  returnTo,
 }: {
   postId: number
   onDeleted: () => void
+  returnTo?: string
 }) {
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [pending, setPending] = useState(false)
@@ -37,12 +39,15 @@ export default function PostActions({
     setError('')
     const reportError = () => setError('Could not delete the post. Please try again.')
     router.delete(`/posts/${postId}`, {
+      data: returnTo ? { returnTo } : {},
       preserveScroll: true,
       preserveState: true,
-      preserveUrl: true,
+      preserveUrl: !returnTo,
       onSuccess: (page) => {
-        if (page.component === 'feed') {
+        if (page.component === 'feed' || page.component === 'profile_feed') {
           onDeleted()
+          toast.error('Post deleted.')
+        } else if (returnTo && page.component === 'profile') {
           toast.error('Post deleted.')
         }
       },

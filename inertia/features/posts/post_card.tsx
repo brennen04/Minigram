@@ -54,7 +54,7 @@ export default function PostCard({
         </Link>
         {post.canDelete && onDeleted && (
           <div className="ml-auto">
-            <PostActions postId={post.id} onDeleted={onDeleted} />
+            <PostActions postId={post.id} onDeleted={onDeleted} returnTo={returnTo} />
           </div>
         )}
       </CardHeader>

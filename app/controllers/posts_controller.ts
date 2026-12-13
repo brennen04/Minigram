@@ -8,9 +8,10 @@ import { errors } from '@vinejs/vine'
 import { authorizePostDeletion } from '#services/authorize_post_deletion'
 import { deletePostRecords } from '#services/delete_post_records'
 import { deletePostImage } from '#services/delete_post_image'
+import { feedReturnPath } from '#services/feed_return_path'
 
 export default class PostsController {
-  async destroy({ params, auth, response, logger }: HttpContext) {
+  async destroy({ params, auth, request, response, logger }: HttpContext) {
     const result = await authorizePostDeletion(params.id, auth.getUserOrFail().id)
     if (result.status === 'not_found') return response.notFound()
     if (result.status === 'forbidden') return response.forbidden()
@@ -22,7 +23,14 @@ export default class PostsController {
     } catch (error) {
       logger.error({ err: error, imageUrl }, 'Failed to clean up deleted post image')
     }
-    return response.redirect().toRoute('feed.index')
+    const returnTo = feedReturnPath(request.input('returnTo'))
+    if (
+      returnTo !== '/feed' &&
+      Number(returnTo.slice(returnTo.lastIndexOf('/') + 1)) === result.post.id
+    ) {
+      return response.redirect().toRoute('users.show', { username: auth.getUserOrFail().username })
+    }
+    return response.redirect().toPath(returnTo)
   }
 
   async store({ request, response, auth }: HttpContext) {

@@ -6,6 +6,7 @@ import { access, mkdir, rmdir, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import uploads from '#config/uploads'
 import User from '#models/user'
+import { loginTestUser } from '#tests/support/http_session'
 
 test.group('Post deletion action', (group) => {
   group.each.setup(async () => {
@@ -105,5 +106,45 @@ test.group('Post deletion action', (group) => {
         if (error.code !== 'ENOENT') throw error
       })
     }
+  })
+
+  test('returns to the profile or feed depending on the deleted post', async ({ assert }) => {
+    const owner = await User.create({
+      username: 'post_return',
+      email: 'post-return@example.com',
+      password: 'password123',
+    })
+    const other = await User.create({
+      username: 'post_other',
+      email: 'post-other@example.com',
+      password: 'password123',
+    })
+    const anchor = await owner.related('posts').create({ imageUrl: `/uploads/${randomUUID()}.png` })
+    const next = await owner.related('posts').create({ imageUrl: `/uploads/${randomUUID()}.png` })
+    const session = await loginTestUser(owner.email, 'password123')
+    const otherSession = await loginTestUser(other.email, 'password123')
+    const target = `/users/${owner.username}/posts/${anchor.id}`
+    const remove = (id: number, returnTo: string, headers: Record<string, string>) =>
+      fetch(`${session.baseUrl}/posts/${id}`, {
+        method: 'DELETE',
+        redirect: 'manual',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ returnTo }),
+      })
+    const denied = await remove(anchor.id, target, otherSession.headers)
+    assert.equal(denied.status, 403)
+    assert.exists(await db.from('posts').where('id', anchor.id).first())
+    const removedNext = await remove(next.id, target, session.headers)
+    assert.equal(removedNext.status, 302)
+    assert.equal(removedNext.headers.get('location'), target)
+    const removedAnchor = await remove(anchor.id, target, session.headers)
+    assert.equal(removedAnchor.status, 302)
+    assert.equal(removedAnchor.headers.get('location'), `/users/${owner.username}`)
+    const unsafePost = await owner
+      .related('posts')
+      .create({ imageUrl: `/uploads/${randomUUID()}.png` })
+    const unsafe = await remove(unsafePost.id, '//example.com', session.headers)
+    assert.equal(unsafe.status, 302)
+    assert.equal(unsafe.headers.get('location'), '/feed')
   })
 })

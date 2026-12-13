@@ -27,6 +27,7 @@ export default function ProfileFeed({
   const [loading, setLoading] = useState<Direction | null>(null)
   const [error, setError] = useState<Direction | null>(null)
   const pending = useRef(false)
+  const deletedIds = useRef(new Set<number>())
   const top = useRef<HTMLDivElement>(null)
   const bottom = useRef<HTMLDivElement>(null)
   const selected = useRef<HTMLDivElement>(null)
@@ -120,7 +121,9 @@ export default function ProfileFeed({
             }
             setPosts((current) => {
               const ids = new Set(current.map((post) => post.id))
-              const fresh = result.posts.filter((post) => !ids.has(post.id))
+              const fresh = result.posts.filter(
+                (post) => !ids.has(post.id) && !deletedIds.current.has(post.id)
+              )
               return direction === 'newer' ? [...fresh, ...current] : [...current, ...fresh]
             })
             setCursors((current) => ({ ...current, [direction]: result.nextCursor }))
@@ -175,6 +178,10 @@ export default function ProfileFeed({
           <div key={post.id} data-profile-post ref={post.id === selectedId ? selected : undefined}>
             <PostCard
               post={post}
+              onDeleted={() => {
+                deletedIds.current.add(post.id)
+                setPosts((current) => current.filter((item) => item.id !== post.id))
+              }}
               onOpenComments={() => openComments(post.id)}
               returnTo={`/users/${username}/posts/${selectedId}`}
               onLikeChange={(updated) =>
@@ -194,8 +201,17 @@ export default function ProfileFeed({
                   selectedCommentsRef.current = null
                   setSelectedPost(null)
                 }}
-                onChanged={() => {}}
-                readOnly
+                returnTo={`/users/${username}/posts/${selectedId}`}
+                onChanged={(delta) => {
+                  setPosts((current) =>
+                    current.map((item) =>
+                      item.id === post.id
+                        ? { ...item, commentsCount: Math.max(0, item.commentsCount + delta) }
+                        : item
+                    )
+                  )
+                  if (selectedCommentsRef.current === post.id) openComments(post.id)
+                }}
               />
             )}
           </div>

@@ -5,11 +5,65 @@ import db from '@adonisjs/lucid/services/db'
 import server from '@adonisjs/core/services/server'
 import User from '#models/user'
 import Comment from '#models/comment'
+import { randomUUID } from 'node:crypto'
 
 test.group('Profile feed navigation', (group) => {
   group.each.setup(async () => {
     await db.beginGlobalTransaction()
     return () => db.rollbackGlobalTransaction()
+  })
+
+  test('deletes other posts in place and returns to profile after deleting the selected post', async ({
+    assert,
+    browserContext,
+  }) => {
+    const owner = await User.create({
+      username: 'delete_profile',
+      email: 'delete-profile@example.com',
+      password: 'password123',
+    })
+    const other = await User.create({
+      username: 'delete_viewer',
+      email: 'delete-viewer@example.com',
+      password: 'password123',
+    })
+    const selected = await owner
+      .related('posts')
+      .create({ imageUrl: `/uploads/${randomUUID()}.png`, caption: 'Selected photo' })
+    const another = await owner
+      .related('posts')
+      .create({ imageUrl: `/uploads/${randomUUID()}.png`, caption: 'Another photo' })
+    const address = server.getNodeServer()?.address()
+    if (!address || typeof address === 'string') throw new Error('Test server is not listening')
+    const base = `http://127.0.0.1:${address.port}`
+    const path = `/users/${owner.username}/posts/${selected.id}`
+    await browserContext.loginAs(other)
+    const page = await browserContext.newPage()
+    await page.goto(base + path)
+    assert.equal(await page.getByRole('button', { name: 'Post options' }).count(), 0)
+    await browserContext.loginAs(owner)
+    await page.goto(base + path)
+    const anotherCard = page.locator('[data-profile-post]').filter({ hasText: 'Another photo' })
+    await anotherCard.getByRole('button', { name: 'Post options' }).click()
+    await page.getByRole('menuitem', { name: 'Delete', exact: true }).click()
+    await page
+      .getByRole('dialog', { name: 'Delete this post?' })
+      .getByRole('button', { name: 'Delete post' })
+      .click()
+    await anotherCard.waitFor({ state: 'detached' })
+    assert.equal(page.url(), base + path)
+    assert.isNull((await db.from('posts').where('id', another.id).first()) ?? null)
+    const selectedCard = page.locator('[data-profile-post]').filter({ hasText: 'Selected photo' })
+    await selectedCard.getByRole('button', { name: 'Post options' }).click()
+    await page.getByRole('menuitem', { name: 'Delete', exact: true }).click()
+    await page
+      .getByRole('dialog', { name: 'Delete this post?' })
+      .getByRole('button', { name: 'Delete post' })
+      .click()
+    await page.waitForURL(`**/users/${owner.username}`)
+    assert.isNull((await db.from('posts').where('id', selected.id).first()) ?? null)
+    await page.reload()
+    await page.getByText('No posts yet.').waitFor()
   })
 
   test('opens the chosen post and scrolls to newer and older posts', async ({
@@ -118,8 +172,59 @@ test.group('Profile feed navigation', (group) => {
     const dialog = page.getByRole('dialog', { name: 'Comments' })
     await dialog.getByText('A profile comment').waitFor()
     assert.equal(page.url(), url)
-    assert.equal(await dialog.getByRole('button', { name: 'Delete your comment' }).count(), 0)
-    assert.equal(await dialog.getByLabel('Add a comment').count(), 0)
+    assert.equal(await dialog.getByRole('button', { name: 'Delete your comment' }).count(), 1)
+    assert.equal(await dialog.getByLabel('Add a comment').count(), 1)
+  })
+
+  test('creates and deletes comments on both feeds and handles request failure', async ({
+    assert,
+    browserContext,
+  }) => {
+    const owner = await User.create({
+      username: 'action_owner',
+      email: 'action-owner@example.com',
+      password: 'password123',
+    })
+    const viewer = await User.create({
+      username: 'action_viewer',
+      email: 'action-viewer@example.com',
+      password: 'password123',
+    })
+    const post = await owner.related('posts').create({ imageUrl: '/uploads/missing.jpg' })
+    await Comment.create({ userId: owner.id, postId: post.id, content: 'Owner comment' })
+    const address = server.getNodeServer()?.address()
+    if (!address || typeof address === 'string') throw new Error('Test server is not listening')
+    await browserContext.loginAs(viewer)
+    const page = await browserContext.newPage()
+    const base = `http://127.0.0.1:${address.port}`
+    for (const path of [`/users/${owner.username}/posts/${post.id}`, '/feed']) {
+      await page.goto(base + path)
+      await page.getByRole('button', { name: 'View 1 comments' }).click()
+      const dialog = page.getByRole('dialog', { name: 'Comments' })
+      await dialog.getByText('Owner comment').waitFor()
+      assert.equal(await dialog.getByRole('button', { name: 'Delete your comment' }).count(), 0)
+      await dialog.getByLabel('Add a comment').fill('My comment')
+      await dialog.getByRole('button', { name: 'Post', exact: true }).click()
+      await dialog.getByText('My comment', { exact: true }).waitFor()
+      await page.locator('button[aria-label="View 2 comments"]').waitFor({ state: 'attached' })
+      assert.equal(page.url(), base + path)
+      await dialog.getByRole('button', { name: 'Delete your comment' }).click()
+      await dialog.getByText('My comment', { exact: true }).waitFor({ state: 'hidden' })
+      await dialog.getByText('Owner comment').waitFor()
+      await page.locator('button[aria-label="View 1 comments"]').waitFor({ state: 'attached' })
+      assert.lengthOf(await Comment.query().where('user_id', viewer.id), 0)
+      await page.route(`**/posts/${post.id}/comments`, (route) => route.abort('failed'), {
+        times: 1,
+      })
+      await dialog.getByLabel('Add a comment').fill('Retry me')
+      await dialog.getByRole('button', { name: 'Post', exact: true }).click()
+      await dialog
+        .getByRole('alert')
+        .filter({ hasText: 'Connection failed. Please try again.' })
+        .waitFor()
+      assert.equal(await dialog.getByLabel('Add a comment').inputValue(), 'Retry me')
+      assert.lengthOf(await Comment.query().where('user_id', viewer.id), 0)
+    }
   })
 
   test('ignores a late comment response after opening another post', async ({

@@ -1,14 +1,7 @@
 import db from '@adonisjs/lucid/services/db'
 import type { HttpContext } from '@adonisjs/core/http'
 import Post from '#models/post'
-
-function returnPath(value: unknown): string {
-  if (typeof value === 'string' && /^\/users\/[a-z0-9_]{3,30}\/posts\/[1-9]\d{0,15}$/.test(value)) {
-    const id = value.slice(value.lastIndexOf('/') + 1)
-    if (Number.isSafeInteger(Number(id))) return value
-  }
-  return '/feed'
-}
+import { feedReturnPath } from '#services/feed_return_path'
 
 export default class LikesController {
   async store({ params, auth, request, response }: HttpContext) {
@@ -22,7 +15,7 @@ export default class LikesController {
       })
       .onConflict(['user_id', 'post_id'])
       .ignore()
-    return response.redirect().toPath(returnPath(request.input('returnTo')))
+    return response.redirect().toPath(feedReturnPath(request.input('returnTo')))
   }
 
   async destroy({ params, auth, request, response }: HttpContext) {
@@ -32,6 +25,6 @@ export default class LikesController {
       .where('user_id', auth.getUserOrFail().id)
       .where('post_id', post.id)
       .delete()
-    return response.redirect().toPath(returnPath(request.input('returnTo')))
+    return response.redirect().toPath(feedReturnPath(request.input('returnTo')))
   }
 }

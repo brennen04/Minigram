@@ -3,6 +3,7 @@ import db from '@adonisjs/lucid/services/db'
 import server from '@adonisjs/core/services/server'
 import User from '#models/user'
 import Comment from '#models/comment'
+import { loginTestUser } from '#tests/support/http_session'
 
 test.group('Comment actions', (group) => {
   group.each.setup(async () => {
@@ -83,5 +84,71 @@ test.group('Comment actions', (group) => {
     assert.isNull(await Comment.find(own.id))
     const missingCommentResponse = await remove(999999)
     assert.equal(missingCommentResponse.status, 404)
+  })
+
+  test('returns safely after comment changes without bypassing validation or ownership', async ({
+    assert,
+  }) => {
+    const owner = await User.create({
+      username: 'comment_owner',
+      email: 'comment-owner@example.com',
+      password: 'password123',
+    })
+    const viewer = await User.create({
+      username: 'comment_writer',
+      email: 'comment-writer@example.com',
+      password: 'password123',
+    })
+    const post = await owner.related('posts').create({ imageUrl: '/uploads/test.jpg' })
+    const ownerComment = await Comment.create({
+      userId: owner.id,
+      postId: post.id,
+      content: 'Owner comment',
+    })
+    const session = await loginTestUser(viewer.email, 'password123')
+    const target = `/users/${owner.username}/posts/${post.id}`
+    const headers = { ...session.headers, 'Content-Type': 'application/json' }
+    const request = (path: string, method: string, body: object) =>
+      fetch(session.baseUrl + path, {
+        method,
+        headers,
+        body: JSON.stringify(body),
+        redirect: 'manual',
+      })
+    const created = await request(`/posts/${post.id}/comments`, 'POST', {
+      content: ' Hello ',
+      returnTo: target,
+    })
+    assert.equal(created.status, 302)
+    assert.equal(created.headers.get('location'), target)
+    const own = await Comment.query().where('user_id', viewer.id).firstOrFail()
+    assert.equal(own.content, 'Hello')
+    const forbidden = await request(`/comments/${ownerComment.id}`, 'DELETE', { returnTo: target })
+    assert.equal(forbidden.status, 403)
+    assert.exists(await Comment.find(ownerComment.id))
+    const invalid = await request(`/posts/${post.id}/comments`, 'POST', {
+      content: ' ',
+      returnTo: target,
+    })
+    assert.equal(invalid.status, 422)
+    const removed = await request(`/comments/${own.id}`, 'DELETE', { returnTo: target })
+    assert.equal(removed.status, 302)
+    assert.equal(removed.headers.get('location'), target)
+    assert.isNull(await Comment.find(own.id))
+    for (const returnTo of [
+      'https://example.com',
+      '//example.com',
+      '/users/comment_owner/posts/1/../../login',
+      null,
+    ]) {
+      const response = await request(`/posts/${post.id}/comments`, 'POST', {
+        content: 'Safe',
+        returnTo,
+      })
+      assert.equal(response.headers.get('location'), '/feed')
+      const comment = await Comment.query().where('user_id', viewer.id).firstOrFail()
+      const deletion = await request(`/comments/${comment.id}`, 'DELETE', { returnTo })
+      assert.equal(deletion.headers.get('location'), '/feed')
+    }
   })
 })
