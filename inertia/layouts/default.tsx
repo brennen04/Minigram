@@ -6,7 +6,8 @@ import { Form, Link } from '@adonisjs/inertia/react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 
 export default function Layout({ children }: { children: ReactElement<Data.SharedProps> }) {
-  const { url, flash } = usePage()
+  const { url, flash, component } = usePage()
+  const landing = component === 'home'
   useEffect(() => {
     toast.dismiss()
   }, [url])
@@ -22,7 +23,7 @@ export default function Layout({ children }: { children: ReactElement<Data.Share
 
   return (
     <>
-      <header>
+      <header className={landing ? 'landing-header' : undefined}>
         <div>
           <div>
             <Link route="home">
@@ -56,15 +57,20 @@ export default function Layout({ children }: { children: ReactElement<Data.Share
                 </>
               ) : (
                 <>
-                  <Link route="new_account.create">Signup</Link>
                   <Link route="session.create">Login</Link>
+                  <Link
+                    route="new_account.create"
+                    className={landing ? 'landing-nav-signup' : undefined}
+                  >
+                    Sign up
+                  </Link>
                 </>
               )}
             </nav>
           </div>
         </div>
       </header>
-      <main>{children}</main>
+      <main className={landing ? 'landing-main' : undefined}>{children}</main>
       <Toaster position="top-center" />
     </>
   )

@@ -21,7 +21,7 @@ Page controllers call `inertia.render(page, props)`. The initial request returns
 
 `GET /feed` accepts optional `cursorTime` and `cursorId` together; malformed or incomplete cursors return HTTP 400. The route renders the feed page with posts and `nextCursor`; the client requests additional batches with Inertia when scrolling near the bottom. Browser verification remains pending.
 
-`GET /users/:username/posts/:id` opens an authenticated profile feed at the selected post. The post must belong to the profile. Partial Inertia requests accept `direction` (`newer` or `older`), `cursorTime`, and `cursorId` together; invalid cursors return 400. An optional `commentsPost` loads comments for a post belonging to that profile. The profile feed supports reading comments; creating and deleting them and deleting posts remain to be connected.
+`GET /users/:username/posts/:id` opens an authenticated profile feed at the selected post. The post must belong to the profile. Partial Inertia requests accept `direction` (`newer` or `older`), `cursorTime`, and `cursorId` together; invalid cursors return 400. An optional `commentsPost` loads comments for a post belonging to that profile. Likes, comments, and own-post deletion are available in both feeds.
 
 `GET /feed?commentsPost=<post id>` also supplies `selectedComments` for the requested post, oldest first. Invalid IDs return 400 and missing posts return 404. Each comment includes its text, author username, timestamp and whether the session user can delete it. The interface requests this prop when comments are opened.
 
@@ -42,6 +42,8 @@ POST   /posts               posts.store
 DELETE /posts/:id           posts.destroy
 ```
 
+Post deletion accepts an optional validated `returnTo` profile-feed path. Deleting that path's selected post redirects to the owner's profile; deleting another post returns to the profile feed. Other values default to `/feed`.
+
 ### Likes
 
 ```http
@@ -57,6 +59,8 @@ Both actions require a logged-in user and an existing post. The server derives t
 POST   /posts/:id/comments  comments.store
 DELETE /comments/:id        comments.destroy
 ```
+
+Both comment actions accept the same optional validated `returnTo` profile-feed path as likes, defaulting to `/feed`. Comment creation validates content, and deletion remains restricted to the author.
 
 ### Profile and Following
 
