@@ -121,7 +121,7 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
                       <DialogDescription>Update your photo, name and bio.</DialogDescription>
                     </DialogHeader>
                     <form onSubmit={submit} className="min-w-0 space-y-5">
-                      <div className="space-y-3">
+                      <div className="flex flex-col items-center gap-3 text-center">
                         <label htmlFor="profile-avatar" className="block">
                           Profile photo
                         </label>
@@ -144,6 +144,7 @@ export default function ProfilePage({ profile }: { profile: Profile }) {
                         <Input
                           id="profile-avatar"
                           type="file"
+                          className="w-auto max-w-full"
                           accept="image/jpeg,image/png,image/webp"
                           disabled={avatarForm.processing || form.processing}
                           onChange={(event) => {
