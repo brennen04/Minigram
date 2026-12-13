@@ -74,19 +74,25 @@ test.group('Follow actions', (group) => {
     const action = (method: string, id: number) =>
       fetch(`${base}/users/${id}/follow`, { method, headers, redirect: 'manual' })
 
-    assert.equal((await action('POST', follower.id)).status, 400)
-    assert.equal((await action('POST', 999999)).status, 404)
-    assert.equal((await action('DELETE', 999999)).status, 404)
+    const selfFollowResponse = await action('POST', follower.id)
+    assert.equal(selfFollowResponse.status, 400)
+    const missingFollowResponse = await action('POST', 999999)
+    assert.equal(missingFollowResponse.status, 404)
+    const missingUnfollowResponse = await action('DELETE', 999999)
+    assert.equal(missingUnfollowResponse.status, 404)
     const followed = await action('POST', target.id)
     assert.equal(followed.status, 302)
     assert.include(followed.headers.get('location') || '', `/users/${target.username}`)
-    assert.equal((await action('POST', target.id)).status, 302)
+    const repeatedFollowResponse = await action('POST', target.id)
+    assert.equal(repeatedFollowResponse.status, 302)
     assert.lengthOf(
       await db.from('follows').where('follower_id', follower.id).where('following_id', target.id),
       1
     )
-    assert.equal((await action('DELETE', target.id)).status, 302)
-    assert.equal((await action('DELETE', target.id)).status, 302)
+    const unfollowResponse = await action('DELETE', target.id)
+    assert.equal(unfollowResponse.status, 302)
+    const repeatedUnfollowResponse = await action('DELETE', target.id)
+    assert.equal(repeatedUnfollowResponse.status, 302)
     assert.lengthOf(await db.from('follows').where('follower_id', follower.id), 0)
     assert.lengthOf(
       await db.from('follows').where('follower_id', other.id).where('following_id', target.id),
