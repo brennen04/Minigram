@@ -24,7 +24,7 @@ export default function Layout({ children }: { children: ReactElement<Data.Share
 
   return (
     <>
-      <header className={landing || login ? 'landing-header' : undefined}>
+      <header className="landing-header">
         <div>
           <div>
             <Link route="home">
@@ -59,10 +59,7 @@ export default function Layout({ children }: { children: ReactElement<Data.Share
               ) : (
                 <>
                   <Link route="session.create">Login</Link>
-                  <Link
-                    route="new_account.create"
-                    className={landing || login ? 'landing-nav-signup' : undefined}
-                  >
+                  <Link route="new_account.create" className="landing-nav-signup">
                     Sign up
                   </Link>
                 </>
@@ -71,7 +68,11 @@ export default function Layout({ children }: { children: ReactElement<Data.Share
           </div>
         </div>
       </header>
-      <main className={landing ? 'landing-main' : login ? 'login-main' : undefined}>
+      <main
+        className={
+          landing ? 'landing-main' : login || component === 'auth/signup' ? 'login-main' : undefined
+        }
+      >
         {children}
       </main>
       <Toaster position="top-center" />

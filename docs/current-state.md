@@ -28,6 +28,7 @@
 - Profile photo and text updates use separate requests. A photo update can succeed even if the text update subsequently fails.
 - Profile thumbnails open a profile-specific feed at the selected post, with newer and older posts loaded while scrolling. Likes, comments, and own-post deletion work on both feeds.
 - The landing page presents a purple, lavender, and orange hero with a generated image, decorative heart and comment bubbles, and account or feed navigation.
+- Login and sign-up use centered forms styled to match the landing page. Sign-up labels the optional full name and explains that the other fields are required. The header uses the same brand styling across pages.
 - On narrow screens, the main content and header use smaller side spacing, and post controls can wrap. A browser check covers the authenticated header and post controls at 320, 340, and 390 CSS pixels.
 
 ## Verification on 2026-12-12

@@ -186,6 +186,16 @@ header nav a.current {
 .landing-header nav a {
   color: #442474;
 }
+.landing-header nav a.header-feed {
+  border-color: #673ab7;
+}
+.landing-header nav button {
+  background: #673ab7;
+  color: #fff;
+}
+.landing-header nav button:hover {
+  background: #512b91;
+}
 .landing-header nav a.landing-nav-signup {
   border: 2px solid #673ab7;
   border-radius: 999px;
@@ -313,13 +323,16 @@ main.landing-main {
 }
 @media (max-width: 767px) {
   .landing-header {
-    padding-inline: 20px;
+    padding-inline: 12px;
   }
   .landing-header > div {
     height: 72px;
   }
   .landing-header nav {
-    gap: 12px;
+    gap: 8px;
+  }
+  .landing-header .brand {
+    font-size: 22px;
   }
   .landing-header nav a.landing-nav-signup {
     padding: 8px 14px;
@@ -362,7 +375,7 @@ main.login-main {
 .login-panel {
   width: 100%;
   max-width: 460px;
-  margin: auto;
+  margin: 0 auto;
   padding: clamp(28px, 5vw, 48px);
   border-radius: 24px;
   background: #fff;
