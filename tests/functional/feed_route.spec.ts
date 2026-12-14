@@ -33,6 +33,8 @@ test.group('Feed route', (group) => {
       .table('likes')
       .insert({ user_id: user.id, post_id: ownPost.id, created_at: new Date() })
     await Comment.create({ userId: user.id, postId: ownPost.id, content: 'Hello' })
+    user.avatarUrl = '/uploads/updated-avatar.png'
+    await user.save()
     const loginPage = await fetch(`${base}/login`)
     const cookies = loginPage.headers.getSetCookie().map((cookie) => cookie.split(';')[0])
     const html = await loginPage.text()
@@ -87,9 +89,9 @@ test.group('Feed route', (group) => {
       }
     }
     assert.equal(first.component, 'feed')
-    assert.equal(first.props.user.avatarUrl, '/uploads/avatar.png')
+    assert.equal(first.props.user.avatarUrl, '/uploads/updated-avatar.png')
     assert.lengthOf(first.props.feed.posts, 20)
-    assert.equal(first.props.feed.posts[0].author.avatarUrl, '/uploads/avatar.png')
+    assert.equal(first.props.feed.posts[0].author.avatarUrl, '/uploads/updated-avatar.png')
     const likedPost = first.props.feed.posts.find((post) => post.id === ownPost.id)
     assert.equal(likedPost?.likesCount, 1)
     assert.equal(likedPost?.commentsCount, 1)
@@ -101,13 +103,22 @@ test.group('Feed route', (group) => {
       props: {
         selectedComments: {
           postId: number
-          comments: { content: string; username: string; canDelete: boolean }[]
+          comments: {
+            content: string
+            username: string
+            avatarUrl: string | null
+            canDelete: boolean
+          }[]
         }
       }
     }
     assert.equal(commentsPage.props.selectedComments.postId, ownPost.id)
     assert.equal(commentsPage.props.selectedComments.comments[0].content, 'Hello')
     assert.equal(commentsPage.props.selectedComments.comments[0].username, user.username)
+    assert.equal(
+      commentsPage.props.selectedComments.comments[0].avatarUrl,
+      '/uploads/updated-avatar.png'
+    )
     assert.isTrue(commentsPage.props.selectedComments.comments[0].canDelete)
     const invalidCommentsPostResponse = await fetch(`${base}/feed?commentsPost=invalid`, {
       headers,

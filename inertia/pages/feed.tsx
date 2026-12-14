@@ -14,6 +14,7 @@ export type SelectedComments = {
     content: string
     createdAt: string | null
     username: string
+    avatarUrl: string | null
     canDelete: boolean
   }[]
 }

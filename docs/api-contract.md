@@ -23,7 +23,7 @@ Page controllers call `inertia.render(page, props)`. The initial request returns
 
 `GET /users/:username/posts/:id` opens an authenticated profile feed at the selected post. The post must belong to the profile. Partial Inertia requests accept `direction` (`newer` or `older`), `cursorTime`, and `cursorId` together; invalid cursors return 400. An optional `commentsPost` loads comments for a post belonging to that profile. Likes, comments, and own-post deletion are available in both feeds.
 
-`GET /feed?commentsPost=<post id>` also supplies `selectedComments` for the requested post, oldest first. Invalid IDs return 400 and missing posts return 404. Each comment includes its text, author username, timestamp and whether the session user can delete it. The interface requests this prop when comments are opened.
+`GET /feed?commentsPost=<post id>` also supplies `selectedComments` for the requested post, oldest first. Invalid IDs return 400 and missing posts return 404. Each comment includes its text, author username and current avatar URL (or null), timestamp and whether the session user can delete it. The interface requests this prop when comments are opened and displays initials if the avatar is unavailable.
 
 ## Action Routes
 

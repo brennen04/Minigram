@@ -13,6 +13,7 @@ export async function getPostComments(postId: number, viewerId: number) {
       content: comment.content,
       createdAt: comment.createdAt.toISO(),
       username: comment.author.username,
+      avatarUrl: comment.author.avatarUrl,
       canDelete: comment.userId === viewerId,
     })),
   }

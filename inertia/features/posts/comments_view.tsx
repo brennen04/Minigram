@@ -1,6 +1,6 @@
 import { Drawer } from '@base-ui/react/drawer'
 import { X } from 'lucide-react'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
@@ -121,6 +121,7 @@ export default function CommentsView({
                   aria-label={`View ${comment.username}'s profile`}
                 >
                   <Avatar aria-hidden="true">
+                    {comment.avatarUrl && <AvatarImage src={comment.avatarUrl} alt="" />}
                     <AvatarFallback>{comment.username.slice(0, 2).toUpperCase()}</AvatarFallback>
                   </Avatar>
                 </Link>
