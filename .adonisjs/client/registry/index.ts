@@ -102,6 +102,12 @@ const routes = {
     tokens: [{"old":"/posts","type":0,"val":"posts","end":""}],
     types: placeholder as Registry['posts.store']['types'],
   },
+  'posts.update': {
+    methods: ["PATCH"],
+    pattern: '/posts/:id',
+    tokens: [{"old":"/posts/:id","type":0,"val":"posts","end":""},{"old":"/posts/:id","type":1,"val":"id","end":""}],
+    types: placeholder as Registry['posts.update']['types'],
+  },
   'posts.destroy': {
     methods: ["DELETE"],
     pattern: '/posts/:id',
@@ -113,6 +119,12 @@ const routes = {
     pattern: '/posts/:id/comments',
     tokens: [{"old":"/posts/:id/comments","type":0,"val":"posts","end":""},{"old":"/posts/:id/comments","type":1,"val":"id","end":""},{"old":"/posts/:id/comments","type":0,"val":"comments","end":""}],
     types: placeholder as Registry['comments.store']['types'],
+  },
+  'comments.update': {
+    methods: ["PATCH"],
+    pattern: '/comments/:id',
+    tokens: [{"old":"/comments/:id","type":0,"val":"comments","end":""},{"old":"/comments/:id","type":1,"val":"id","end":""}],
+    types: placeholder as Registry['comments.update']['types'],
   },
   'comments.destroy': {
     methods: ["DELETE"],

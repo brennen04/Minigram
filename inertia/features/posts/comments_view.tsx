@@ -30,9 +30,35 @@ export default function CommentsView({
   returnTo?: string
 }) {
   const form = useForm({ content: '', returnTo: returnTo || '' })
+  const editForm = useForm({ content: '', returnTo: returnTo || '' })
+  const [editing, setEditing] = useState<number | null>(null)
   const [deleting, setDeleting] = useState<number | null>(null)
   const [actionError, setActionError] = useState('')
-  const busy = form.processing || deleting !== null
+  const busy = form.processing || editForm.processing || deleting !== null
+  function saveEdit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy || editing === null || !editForm.data.content.trim()) return
+    setActionError('')
+    editForm.patch(urlFor('comments.update', { id: editing }), {
+      preserveScroll: true,
+      preserveState: true,
+      preserveUrl: true,
+      onSuccess: (page) => {
+        if (page.component !== (returnTo ? 'profile_feed' : 'feed')) return
+        setEditing(null)
+        editForm.resetAndClearErrors()
+        onChanged(0)
+      },
+      onHttpException: () => {
+        setActionError('Could not edit your comment. Please try again.')
+        return false
+      },
+      onNetworkError: () => {
+        setActionError('Connection failed. Please try again.')
+        return false
+      },
+    })
+  }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy || !form.data.content.trim()) return
@@ -125,7 +151,7 @@ export default function CommentsView({
                     <AvatarFallback>{comment.username.slice(0, 2).toUpperCase()}</AvatarFallback>
                   </Avatar>
                 </Link>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <Link
                     route="users.show"
                     routeParams={{ username: comment.username }}
@@ -133,18 +159,81 @@ export default function CommentsView({
                   >
                     @{comment.username}
                   </Link>
-                  <p className="whitespace-pre-wrap break-words text-sm">{comment.content}</p>
-                  {comment.canDelete && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="xs"
-                      disabled={busy}
-                      onClick={() => remove(comment.id)}
-                      aria-label="Delete your comment"
-                    >
-                      {deleting === comment.id ? 'Deleting…' : 'Delete'}
-                    </Button>
+                  {editing === comment.id ? (
+                    <form onSubmit={saveEdit} className="space-y-2">
+                      <label htmlFor={`edit-comment-${comment.id}`} className="sr-only">
+                        Edit your comment
+                      </label>
+                      <Textarea
+                        id={`edit-comment-${comment.id}`}
+                        className="h-12 min-h-12"
+                        value={editForm.data.content}
+                        maxLength={256}
+                        disabled={busy}
+                        aria-invalid={!!editForm.errors.content}
+                        onChange={(event) => {
+                          editForm.setData('content', event.target.value)
+                          editForm.clearErrors('content')
+                        }}
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        {editForm.data.content.length}/256
+                      </p>
+                      {editForm.errors.content && (
+                        <p role="alert" className="text-sm text-destructive">
+                          {editForm.errors.content}
+                        </p>
+                      )}
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="xs"
+                          disabled={busy}
+                          onClick={() => setEditing(null)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          type="submit"
+                          size="xs"
+                          disabled={busy || !editForm.data.content.trim()}
+                        >
+                          {editForm.processing ? 'Saving…' : 'Save'}
+                        </Button>
+                      </div>
+                    </form>
+                  ) : (
+                    <p className="whitespace-pre-wrap break-words text-sm">{comment.content}</p>
+                  )}
+                  {comment.canDelete && editing !== comment.id && (
+                    <div className="flex">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        disabled={busy}
+                        aria-label="Edit your comment"
+                        onClick={() => {
+                          setActionError('')
+                          editForm.clearErrors()
+                          editForm.setData('content', comment.content)
+                          setEditing(comment.id)
+                        }}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        disabled={busy}
+                        onClick={() => remove(comment.id)}
+                        aria-label="Delete your comment"
+                      >
+                        {deleting === comment.id ? 'Deleting…' : 'Delete'}
+                      </Button>
+                    </div>
                   )}
                 </div>
               </li>

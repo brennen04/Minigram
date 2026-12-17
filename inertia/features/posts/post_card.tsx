@@ -24,12 +24,14 @@ export default function PostCard({
   onLikeChange,
   onOpenComments,
   onDeleted,
+  onCaptionChanged,
   returnTo,
 }: {
   post: FeedPost
   onLikeChange: (updated: LikeState) => void
   onOpenComments?: () => void
   onDeleted?: () => void
+  onCaptionChanged: (caption: string | null) => void
   returnTo?: string
 }) {
   return (
@@ -54,7 +56,13 @@ export default function PostCard({
         </Link>
         {post.canDelete && onDeleted && (
           <div className="ml-auto">
-            <PostActions postId={post.id} onDeleted={onDeleted} returnTo={returnTo} />
+            <PostActions
+              postId={post.id}
+              caption={post.caption}
+              onCaptionChanged={onCaptionChanged}
+              onDeleted={onDeleted}
+              returnTo={returnTo}
+            />
           </div>
         )}
       </CardHeader>

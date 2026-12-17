@@ -3,7 +3,8 @@ import { mkdir, readFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { HttpContext } from '@adonisjs/core/http'
 import uploads from '#config/uploads'
-import { createPostValidator } from '#validators/post'
+import { createPostValidator, updatePostCaptionValidator } from '#validators/post'
+import Post from '#models/post'
 import { errors } from '@vinejs/vine'
 import { authorizePostDeletion } from '#services/authorize_post_deletion'
 import { deletePostRecords } from '#services/delete_post_records'
@@ -11,6 +12,16 @@ import { deletePostImage } from '#services/delete_post_image'
 import { feedReturnPath } from '#services/feed_return_path'
 
 export default class PostsController {
+  async update({ params, auth, request, response }: HttpContext) {
+    const post = await Post.find(params.id)
+    if (!post) return response.notFound()
+    if (post.userId !== auth.getUserOrFail().id) return response.forbidden()
+    const { caption } = await request.validateUsing(updatePostCaptionValidator)
+    post.caption = caption || null
+    await post.save()
+    return response.redirect().toPath(feedReturnPath(request.input('returnTo')))
+  }
+
   async destroy({ params, auth, request, response, logger }: HttpContext) {
     const result = await authorizePostDeletion(params.id, auth.getUserOrFail().id)
     if (result.status === 'not_found') return response.notFound()

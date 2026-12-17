@@ -76,11 +76,17 @@ router
     router.post('logout', [controllers.Session, 'destroy'])
     router.post('posts', [() => import('#controllers/posts_controller'), 'store']).as('posts.store')
     router
+      .patch('posts/:id', [() => import('#controllers/posts_controller'), 'update'])
+      .as('posts.update')
+    router
       .delete('posts/:id', [() => import('#controllers/posts_controller'), 'destroy'])
       .as('posts.destroy')
     router
       .post('posts/:id/comments', [() => import('#controllers/comments_controller'), 'store'])
       .as('comments.store')
+    router
+      .patch('comments/:id', [() => import('#controllers/comments_controller'), 'update'])
+      .as('comments.update')
     router
       .delete('comments/:id', [() => import('#controllers/comments_controller'), 'destroy'])
       .as('comments.destroy')

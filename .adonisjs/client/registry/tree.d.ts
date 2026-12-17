@@ -37,10 +37,12 @@ export interface ApiDefinition {
   }
   posts: {
     store: typeof routes['posts.store']
+    update: typeof routes['posts.update']
     destroy: typeof routes['posts.destroy']
   }
   comments: {
     store: typeof routes['comments.store']
+    update: typeof routes['comments.update']
     destroy: typeof routes['comments.destroy']
   }
   likes: {

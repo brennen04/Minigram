@@ -184,6 +184,11 @@ export default function ProfileFeed({
           <div key={post.id} data-profile-post ref={post.id === selectedId ? selected : undefined}>
             <PostCard
               post={post}
+              onCaptionChanged={(caption) =>
+                setPosts((current) =>
+                  current.map((item) => (item.id === post.id ? { ...item, caption } : item))
+                )
+              }
               onDeleted={() => {
                 deletedIds.current.add(post.id)
                 setPosts((current) => current.filter((item) => item.id !== post.id))

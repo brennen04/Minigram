@@ -5,6 +5,15 @@ import { createCommentValidator } from '#validators/comment'
 import { feedReturnPath } from '#services/feed_return_path'
 
 export default class CommentsController {
+  async update({ params, auth, request, response }: HttpContext) {
+    const comment = await Comment.findOrFail(params.id)
+    if (comment.userId !== auth.getUserOrFail().id) return response.forbidden()
+    const { content } = await request.validateUsing(createCommentValidator)
+    comment.content = content
+    await comment.save()
+    return response.redirect().toPath(feedReturnPath(request.input('returnTo')))
+  }
+
   async store({ params, auth, request, response }: HttpContext) {
     const post = await Post.findOrFail(params.id)
     const { content } = await request.validateUsing(createCommentValidator)
