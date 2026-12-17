@@ -12,6 +12,46 @@ test.group('Feed comments in the browser', (group) => {
     return () => db.rollbackGlobalTransaction()
   })
 
+  test('edits an own comment inline and keeps the discussion count', async ({
+    assert,
+    browserContext,
+  }) => {
+    const user = await User.create({
+      username: 'browser_edit',
+      email: 'browser-edit@example.com',
+      password: 'password123',
+    })
+    const other = await User.create({
+      username: 'browser_other',
+      email: 'browser-other@example.com',
+      password: 'password123',
+    })
+    const post = await user.related('posts').create({ imageUrl: '/uploads/a.png' })
+    await Comment.createMany([
+      { userId: user.id, postId: post.id, content: 'My original comment' },
+      { userId: other.id, postId: post.id, content: 'Someone else' },
+    ])
+    const address = server.getNodeServer()?.address()
+    if (!address || typeof address === 'string') throw new Error('Test server is not listening')
+    await browserContext.loginAs(user)
+    const page = await browserContext.newPage()
+    page.setDefaultTimeout(10000)
+    await page.goto(`http://127.0.0.1:${address.port}/feed`)
+    await page.getByRole('button', { name: 'View 2 comments' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Comments' })
+    await dialog.getByText('My original comment').waitFor()
+    assert.equal(await dialog.getByRole('button', { name: 'Edit your comment' }).count(), 1)
+    await dialog.getByRole('button', { name: 'Edit your comment' }).click()
+    await dialog.getByLabel('Edit your comment').fill('  Updated comment  ')
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+    await dialog.getByText('Updated comment', { exact: true }).waitFor()
+    await dialog.getByRole('button', { name: 'Close comments' }).click()
+    assert.equal(await page.getByRole('button', { name: 'View 2 comments' }).count(), 1)
+    await page.reload()
+    await page.getByRole('button', { name: 'View 2 comments' }).click()
+    await dialog.getByText('Updated comment', { exact: true }).waitFor()
+  })
+
   test('ignores an earlier discussion response {scenario}')
     .with([
       { scenario: 'while the current discussion is loading', currentStillLoading: true },
