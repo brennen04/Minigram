@@ -18,7 +18,7 @@ The shared header uses the MiniGram logo beside the home link, and the browser t
 | M2 Authentication | Implemented; further manual verification useful | Signup, login, logout, session authentication, route protection, and username validation are present. Check signup and rendered errors in a browser. |
 | M3 Posts | Implemented; verification remains | Authenticated image upload and own-post deletion are present, including server validation, ownership checks, related-record deletion, and file cleanup. Check invalid uploads and the complete flow in a browser. |
 | M4 Feed | Implemented; browser verification remains | The authenticated global feed shows newest posts first, loads batches of 20 with a cursor, and has empty, loading, and retry states. Check scrolling past 20 posts in a browser. |
-| M5 Social interaction | Implemented; further manual verification useful | Likes, unlikes, comment creation, and author-only comment deletion are present. The developer previously confirmed the comment flow; verify likes with two accounts. |
+| M5 Social interaction | Implemented; further manual verification useful | Likes, unlikes, comment creation, and author-only comment editing and deletion are present. The developer previously confirmed the comment flow; verify likes with two accounts. |
 | M6 Profiles | Implemented; verification remains | Authenticated profiles show posts, bio and avatar. Owners can edit their name, bio and avatar in a dialog. Verify upload, removal and combined save; profile posts load without pagination. |
 | M7 Following | Implemented; further manual verification useful | Profiles show follower and following counts, follow/unfollow controls, and paginated lists linking to profiles. Focused browser tests cover list navigation, pagination, and retry behavior. |
 | M8 Quality | Future improvements | Functional and browser tests cover core flows and selected failure cases. Further accessibility, responsive, and browser checks are optional future work. |
@@ -33,6 +33,7 @@ The shared header uses the MiniGram logo beside the home link, and the browser t
 - The feed is global. Comments are loaded on demand; both comments and profile posts currently have no pagination.
 - Profile photo and text updates use separate requests. A photo update can succeed even if the text update subsequently fails.
 - Profile thumbnails open a profile-specific feed at the selected post, with newer and older posts loaded while scrolling. Likes, comments, and own-post deletion work on both feeds.
+- Owners can edit or clear captions from the post menu in either feed. Comment authors can edit their text inline in either feed. Browser verification of caption editing remains to be done.
 - The landing page presents a purple, lavender, and orange hero with a generated image, decorative heart and comment bubbles, and account or feed navigation.
 - Login and sign-up use centered forms styled to match the landing page. Sign-up labels the optional full name and explains that the other fields are required. The header uses the same brand styling across pages.
 - On narrow screens, the main content and header use smaller side spacing, and post controls can wrap. A browser check covers the authenticated header and post controls at 320, 340, and 390 CSS pixels.
@@ -51,6 +52,8 @@ Possible follow-up work includes additional accessibility and responsive checks,
 
 ## Recent verification
 
+- Comment editing: focused route test, three comment browser tests, backend and frontend type checks, and lint for changed TypeScript files passed on December 17. The browser test covers the desktop feed; manual mobile and profile-feed checks remain useful.
+- Caption editing: focused route test, backend and frontend type checks, and lint for changed TypeScript files passed on December 17. Browser verification remains.
 - On December 13, focused follow and profile route tests passed and backend and frontend TypeScript checks passed. The full suite and full lint were not rerun for the latest changes.
 - The developer confirmed that recent toast notifications work. A full two-account follow and unfollow verification remains to be recorded.
 - The M8 edge case run passed 44 functional and 3 browser tests. The new cases cover failed post insert cleanup, timestamp ties across three feed pages, profile text limits, a failed text save after an avatar upload, and two orderings of overlapping comment requests. The browser suite ran using locally installed Chrome.

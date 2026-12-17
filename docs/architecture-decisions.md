@@ -18,6 +18,8 @@ Record significant architecture decisions concisely as work proceeds. The archit
 
 ## Post images and deployment
 
+- **Caption editing:** Owners can update or clear a caption through an authenticated action using the existing 128-character limit. The server checks ownership and saves only text; the shared card updates its loaded feed state after success. This retains loaded posts but concurrent edits can leave a displayed caption stale until refresh. No image or database migration is needed.
+
 - **Railway startup:** Build with `npm run build`, then run `npm run start:railway` from the project root. The startup script enters the compiled build, runs migrations, and starts the server only if migrations succeed. Railway volumes are unavailable during pre-deploy; migrations therefore run at service startup. Use one instance and a persistent volume for SQLite and uploads. Startup may take longer and a failed migration prevents the server starting; Railway deployment and recovery remain to be verified.
 
 - **Profile feed:** An authenticated profile feed opens at the selected post, with two cursor queries scoped to its owner. Each side loads up to 20 posts in creation-time and ID order, with cursors for additional pages. This bounds each query and handles tied timestamps. It is not a fixed snapshot when posts change. Likes, comments, and own-post deletion are available.
@@ -29,6 +31,8 @@ Record significant architecture decisions concisely as work proceeds. The archit
 - **Post deletion interface:** The feed supplies an ownership flag for the current viewer and shows a shadcn-style dropdown and confirmation dialog on their posts. The server still checks ownership. After success the card is removed locally; the developer reported the browser flow works.
 
 - **Comments:** Each comment belongs to one user and one post. Authenticated actions validate trimmed content up to 256 characters and restrict deletion to the author; success returns to the global feed or a validated profile-feed path. Feed queries count comments per post, and the selected post's comments and ownership flags load on demand. A desktop dialog and mobile drawer submit Inertia actions, then reload the discussion and count. This keeps initial feed data small; loading all comments has a scaling tradeoff.
+
+- **Comment editing:** Authors edit inline beside the existing delete control. The server reuses comment validation and checks ownership; after saving, the discussion reloads from the server without changing the count. Reloading adds a request but avoids assuming the saved text. No edit history or edited label is shown.
 
 - **Likes:** Separate authenticated like and unlike routes use the session user, verify the post exists, and return to the global feed or a validated profile-feed path. An insert with conflict handling and a scoped delete make retries safe and preserve other users' likes; the existing database uniqueness constraint enforces one like per user/post pair. Users may like their own posts. The feed query calculates counts and the viewer's status using correlated database subqueries, avoiding separate application queries per post. The heart uses a shadcn/ui Button and Lucide icon, updates after a successful Inertia request, and preserves loaded cards. If the updated post is outside the returned first batch, the displayed count changes locally by one and may be stale if other users act concurrently; refresh retrieves the current count.
 

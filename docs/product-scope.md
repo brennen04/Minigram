@@ -24,6 +24,7 @@
 - Upload exactly one image
 - Optional caption
 - View posts
+- Edit own post caption
 - Delete own post
 
 ### Feed
@@ -43,6 +44,7 @@
 
 - Add comment
 - View comments
+- Edit own comment
 - Delete own comment
 
 ### Following
@@ -88,6 +90,7 @@ Do not implement the following unless the project scope is explicitly expanded:
 - Implement authenticated upload and post creation, including cleanup on failure; test with real image files
 - Build the create-post form and display validation errors
 - Implement own-post deletion and image cleanup
+- Edit own post caption; comment editing remains a separate step
 
 ### M4 - Feed
 

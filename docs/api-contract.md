@@ -21,7 +21,7 @@ Page controllers call `inertia.render(page, props)`. The initial request returns
 
 `GET /feed` accepts optional `cursorTime` and `cursorId` together; malformed or incomplete cursors return HTTP 400. The route renders the feed page with posts and `nextCursor`; the client requests additional batches with Inertia when scrolling near the bottom. Browser verification remains pending.
 
-`GET /users/:username/posts/:id` opens an authenticated profile feed at the selected post. The post must belong to the profile. Partial Inertia requests accept `direction` (`newer` or `older`), `cursorTime`, and `cursorId` together; invalid cursors return 400. An optional `commentsPost` loads comments for a post belonging to that profile. Likes, comments, and own-post deletion are available in both feeds.
+`GET /users/:username/posts/:id` opens an authenticated profile feed at the selected post. The post must belong to the profile. Partial Inertia requests accept `direction` (`newer` or `older`), `cursorTime`, and `cursorId` together; invalid cursors return 400. An optional `commentsPost` loads comments for a post belonging to that profile. Likes, comments, own-caption editing, and own-post deletion are available in both feeds.
 
 `GET /feed?commentsPost=<post id>` also supplies `selectedComments` for the requested post, oldest first. Invalid IDs return 400 and missing posts return 404. Each comment includes its text, author username and current avatar URL (or null), timestamp and whether the session user can delete it. The interface requests this prop when comments are opened and displays initials if the avatar is unavailable.
 
@@ -39,10 +39,13 @@ POST /logout                auth.logout
 
 ```http
 POST   /posts               posts.store
+PATCH  /posts/:id           posts.update
 DELETE /posts/:id           posts.destroy
 ```
 
 Post deletion accepts an optional validated `returnTo` profile-feed path. Deleting that path's selected post redirects to the owner's profile; deleting another post returns to the profile feed. Other values default to `/feed`.
+
+Caption editing requires ownership and accepts an optional caption up to 128 characters. Blank captions are saved as null. It returns to a validated profile-feed path or `/feed`.
 
 ### Likes
 
@@ -57,10 +60,11 @@ Both actions require a logged-in user and an existing post. The server derives t
 
 ```http
 POST   /posts/:id/comments  comments.store
+PATCH  /comments/:id        comments.update
 DELETE /comments/:id        comments.destroy
 ```
 
-Both comment actions accept the same optional validated `returnTo` profile-feed path as likes, defaulting to `/feed`. Comment creation validates content, and deletion remains restricted to the author.
+Comment actions accept the same optional validated `returnTo` profile-feed path as likes, defaulting to `/feed`. Creation and editing validate content; editing and deletion are restricted to the author.
 
 ### Profile and Following
 
@@ -112,7 +116,7 @@ Guest middleware protects registration and login pages. Auth middleware protects
 
 ## Authorization Rules
 
-The backend is the source of truth. Enforce server-side that users can edit only their own profile, delete only their own posts and comments, cannot follow themselves, and cannot create duplicate likes or follows. React visibility rules are UX only; they must not replace backend authorization.
+The backend is the source of truth. Enforce server-side that users can edit only their own profile, post captions and comments, delete only their own posts and comments, cannot follow themselves, and cannot create duplicate likes or follows. React visibility rules are UX only; they must not replace backend authorization.
 
 ## Validation Rules
 
@@ -134,7 +138,7 @@ The `/signup` form submits the username through Inertia; the server validates an
 
 ### Comments
 
-- Authenticated users can create comments on existing posts. Vine trims and validates non-empty content up to 256 characters; the server derives the author from the session. Only the author may delete a comment. The comments interface sends Inertia actions, displays validation errors, and refreshes the selected discussion and count after success. Browser verification is pending.
+- Authenticated users can create comments on existing posts. Vine trims and validates non-empty content up to 256 characters; the server derives the author from the session. Only the author may edit or delete a comment. The comments interface sends Inertia actions, displays validation errors, and refreshes the selected discussion and count after success.
 
 ### Profile
 
