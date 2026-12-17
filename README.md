@@ -7,7 +7,7 @@
 ![AdonisJS](https://img.shields.io/badge/AdonisJS-5a45ff?logo=adonisjs&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003b57?logo=sqlite&logoColor=white)
 
-MiniGram is a deployed portfolio project that brings together account management, image uploads, social interactions, and a responsive interface in a single application.
+MiniGram is an Instagram-inspired and a deployed portfolio project that brings together account management, image uploads, social interactions, and a responsive interface in a single application.
 
 **[Try the live app](https://shorturl.at/qZIUX)**
 
